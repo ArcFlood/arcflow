@@ -40,5 +40,18 @@
         ]
       }
     ]
+  },
+  "permissions": {
+    "deny": [
+      "Skill(engineering:system-design)",
+      "Skill(engineering:debug)",
+      "Skill(engineering:code-review)",
+      "Skill(engineering:documentation)",
+      "Skill(engineering:architecture)",
+      "Skill(caveman:investigate-first)",
+      "Skill(caveman:caveman-review)",
+      "Skill(caveman:caveman-commit)",
+      "Skill(ponytail:ponytail-review)"
+    ]
   }
 }

@@ -14,14 +14,16 @@ When a skill's process and ponytail conflict: follow the skill's steps (spec, pl
 |---|---|---|
 | Vague request / new feature | `spec-driven-development`, then `planning-and-task-breakdown` | `idea-refine` (unless user asks to ideate) |
 | Implement | `incremental-implementation` + `test-driven-development` | — |
-| Bug, failing test, error | `debugging-and-error-recovery` | `caveman:investigate-first`, `debug-zoom*` (non-Zoom) |
-| Review a diff | `code-review-and-quality` (`/review`) | `ponytail-review`, `caveman-review`, built-in `/code-review` (unless user asks) |
+| Bug, failing test, error | `debugging-and-error-recovery` | `debug-zoom*` (non-Zoom) |
+| Review a diff | `code-review-and-quality` (`/review`) | built-in `/code-review` (unless user asks) |
 | Simplify working code | `code-simplification` (`/code-simplify`) | built-in `/simplify` |
 | Whole-repo audit | `ponytail-audit` | — |
 | Security-sensitive change | `security-and-hardening`; `security-auditor` agent for review | — |
 | Pre-launch go/no-go | `/ship-checklist` | — |
-| Commit, push, PR, watch CI | built-in `/ship` (user types it) or `git-workflow-and-versioning` | `caveman-commit` |
+| Commit, push, PR, watch CI | built-in `/ship` (user types it) or `git-workflow-and-versioning` | — |
 | Docs / ADR | `documentation-and-adrs` | — |
+
+Skills that must never fire are hard-blocked in `~/.claude/settings.json` under `permissions.deny` (`Skill(name)`), not listed here.
 
 If a skill exists under several names (`agent-skills:x`, `x:x`, plain `x`), use the plain `x` from `~/.claude/skills`.
 
