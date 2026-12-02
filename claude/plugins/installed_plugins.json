@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "plugins": {
+    "ponytail@ponytail": [
+      {
+        "scope": "user",
+        "installPath": "/Users/campusproductionsintern/.claude/plugins/cache/ponytail/ponytail/4.9.0",
+        "version": "4.9.0",
+        "installedAt": "2026-08-19T21:49:37.412Z",
+        "lastUpdated": "2026-08-19T21:49:37.412Z",
+        "gitCommitSha": "2ed6c52c9d7e5e56942508591085fd45dea277d3"
+      }
+    ],
+    "agent-skills@addy-agent-skills": [
+      {
+        "scope": "user",
+        "installPath": "/Users/campusproductionsintern/.claude/plugins/cache/addy-agent-skills/agent-skills/0.6.18",
+        "version": "0.6.18",
+        "installedAt": "2026-12-01T23:34:41.584Z",
+        "lastUpdated": "2026-12-01T23:34:41.584Z"
+      }
+    ]
+  }
+}

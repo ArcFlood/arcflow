@@ -1,0 +1,26 @@
+{
+  "ponytail": {
+    "source": {
+      "source": "git",
+      "url": "https://github.com/DietrichGebert/ponytail.git"
+    },
+    "installLocation": "/Users/campusproductionsintern/.claude/plugins/marketplaces/ponytail",
+    "lastUpdated": "2026-08-19T21:49:32.520Z"
+  },
+  "caveman": {
+    "source": {
+      "source": "git",
+      "url": "https://github.com/JuliusBrussee/caveman.git"
+    },
+    "installLocation": "/Users/campusproductionsintern/.claude/plugins/marketplaces/caveman",
+    "lastUpdated": "2026-08-19T21:50:13.599Z"
+  },
+  "addy-agent-skills": {
+    "source": {
+      "source": "github",
+      "repo": "addyosmani/agent-skills"
+    },
+    "installLocation": "/Users/campusproductionsintern/.claude/plugins/marketplaces/addy-agent-skills",
+    "lastUpdated": "2026-12-01T23:18:55.720Z"
+  }
+}
