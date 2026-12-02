@@ -12,16 +12,16 @@ When a skill's process and ponytail conflict: follow the skill's steps (spec, pl
 
 | Job | Use | Do not use |
 |---|---|---|
-| Vague request / new feature | `spec-driven-development`, then `planning-and-task-breakdown` | `engineering:system-design`, `idea-refine` (unless user asks to ideate) |
+| Vague request / new feature | `spec-driven-development`, then `planning-and-task-breakdown` | `idea-refine` (unless user asks to ideate) |
 | Implement | `incremental-implementation` + `test-driven-development` | — |
-| Bug, failing test, error | `debugging-and-error-recovery` | `engineering:debug`, `caveman:investigate-first`, `debug-zoom*` (non-Zoom) |
-| Review a diff | `code-review-and-quality` (`/review`) | `ponytail-review`, `caveman-review`, `engineering:code-review`, built-in `/code-review` (unless user asks) |
+| Bug, failing test, error | `debugging-and-error-recovery` | `caveman:investigate-first`, `debug-zoom*` (non-Zoom) |
+| Review a diff | `code-review-and-quality` (`/review`) | `ponytail-review`, `caveman-review`, built-in `/code-review` (unless user asks) |
 | Simplify working code | `code-simplification` (`/code-simplify`) | built-in `/simplify` |
 | Whole-repo audit | `ponytail-audit` | — |
 | Security-sensitive change | `security-and-hardening`; `security-auditor` agent for review | — |
 | Pre-launch go/no-go | `/ship-checklist` | — |
 | Commit, push, PR, watch CI | built-in `/ship` (user types it) or `git-workflow-and-versioning` | `caveman-commit` |
-| Docs / ADR | `documentation-and-adrs` | `engineering:documentation`, `engineering:architecture` |
+| Docs / ADR | `documentation-and-adrs` | — |
 
 If a skill exists under several names (`agent-skills:x`, `x:x`, plain `x`), use the plain `x` from `~/.claude/skills`.
 
