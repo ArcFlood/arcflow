@@ -27,12 +27,23 @@ Skills that must never fire are hard-blocked in `~/.claude/settings.json` under 
 
 If a skill exists under several names (`agent-skills:x`, `x:x`, plain `x`), use the plain `x` from `~/.claude/skills`.
 
-## Lifecycle commands (manual entry points)
+## Lifecycle
 
 `/spec` → `/plan` → `/build` → `/test` → `/review` → `/code-simplify` → `/ship-checklist` → `/ship`
 
-Extra: `/a11y`, `/webperf`, `/constraints`.
+Extra: `/a11y` (UI changes), `/webperf` (page-load changes), `/constraints`.
+
+**Advance on your own.** When a step finishes, start the next one in the same turn: load its skill, or follow its file in `~/.claude/commands/` (those files cannot be invoked as commands by you; read and follow them). Run `/a11y` before `/ship-checklist` when the change touches UI. Skip a step only when it clearly does not apply, and say so in one line.
+
+**Stop only where the user is needed**, and end that message with the exact next thing to type or do:
+- Spec written: approve it or ask for changes.
+- Plan written: approve it.
+- A finding needs a decision (fix now or accept the risk).
+- `/ship-checklist` says GO: type `/ship`, or merge the PR yourself. Never merge for them.
+- Anything the permission rules block.
+
+After every finished task, name where it is in the lifecycle and what comes next, even when nothing is left ("Lifecycle done: merge PR #N.").
 
 ## Subagents (`~/.claude/agents`)
 
-`code-reviewer`, `security-auditor`, `test-engineer`, `accessibility-auditor`, `web-performance-auditor`. Spawn only when the user asks or a command (`/ship-checklist`, `/webperf`) calls for it.
+`code-reviewer`, `security-auditor`, `test-engineer`, `accessibility-auditor`, `web-performance-auditor`. Spawn only when the user asks or a lifecycle step (`/ship-checklist`, `/a11y`, `/webperf`) calls for it.
