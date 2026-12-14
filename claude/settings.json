@@ -35,19 +35,6 @@
   "agentPushNotifEnabled": false,
   "inputNeededNotifEnabled": true,
   "skipWorkflowUsageWarning": true,
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME\"/.claude/hooks/ponytail-on-pr.sh"
-          }
-        ]
-      }
-    ]
-  },
   "permissions": {
     "deny": [
       "Skill(engineering:system-design)",
