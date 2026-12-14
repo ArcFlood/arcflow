@@ -14,15 +14,23 @@ const CHAR = 7.2
 const STRIPE = 4
 const HEIGHT = 44
 const BOX = { y: 11, height: 22, pad: 8 }
-// Seconds for a title letter to pass through all eight colors.
+// Seconds for a title letter or stripe to pass through all eight colors. It runs once: under 5 s, motion
+// that starts on its own needs no pause control (WCAG 2.2.2).
 const CYCLE = 4
 const TITLE = { x: 12, width: 7 * 8.4, gap: 13 }
-// The rainbow cycle, shared by the title letters and the step stripes. CSS, not SMIL: only CSS can stop
-// for prefers-reduced-motion.
-const ARC = `@keyframes arc{${[...RAINBOW, RAINBOW[0]].map((c, i) => `${i * 12.5}%{fill:${c}}`).join('')}}`
+// The rainbow cycle on `selector`, shared by the title letters and the step stripes. CSS, not SMIL: only
+// CSS can stop for prefers-reduced-motion, where each element keeps its own fill.
+const cycle = (selector: string, rule = '') =>
+  `<style>@keyframes arc{${[...RAINBOW, RAINBOW[0]].map((c, i) => `${i * 12.5}%{fill:${c}}`).join('')}}` +
+  `${selector}{animation:arc ${CYCLE}s linear reverse${rule}}` +
+  `@media (prefers-reduced-motion:reduce){${selector}{animation:none}}</style>`
 // The cycle runs backwards, so the colors move left to right. A negative delay starts color i on itself:
-// in a reversed cycle, color i comes up (8 - i) eighths in.
-const delay = (i: number) => (-((8 - i) % 8) * CYCLE) / 8
+// in a reversed cycle, color i comes up (8 - i) eighths in. The skipped part is added to the iteration
+// count, so every element shows one full cycle and stops back on its own fill.
+function start(i: number): string {
+  const skip = (((8 - i) % 8) * CYCLE) / 8
+  return `animation-delay:${-skip}s;animation-iteration-count:${1 + skip / CYCLE}`
+}
 
 export type Kind = 'current' | 'done' | 'dim'
 
@@ -51,20 +59,20 @@ export function stepSvg(step: Step, kind: Kind): string {
   const color = RAINBOW[i]!
   // Every box leaves room for the check mark, so the row never shifts as steps finish.
   const box = (step.length + 2) * CHAR + BOX.pad * 2
-  // current: filled with the step's color. done: its outline and a check. dim: a faint outline.
+  // current: filled with the step's color. done: its outline and a check. dim: a fainter outline, still
+  // at least 3:1 on the box for every step color (WCAG 1.4.11).
   const rect =
     kind === 'current'
       ? `fill="${color}" stroke="#ffffff"`
-      : `fill="#0a0a33" stroke="${color}"${kind === 'dim' ? ' stroke-opacity="0.45"' : ''}`
+      : `fill="#0a0a33" stroke="${color}"${kind === 'dim' ? ' stroke-opacity="0.8"' : ''}`
   const text = kind === 'current' ? NAVY : kind === 'done' ? '#ffffff' : '#7a7ab8'
   // The outline is 2 wide, centered on the box edge: x 1 and width + 2 put it flush with the slice.
   return slice(
     box + 2,
     step,
     color,
-    // The stripes flow through the rainbow like the title; still, each keeps the step's own color.
-    `<style>${ARC}rect[data-stripe="${step}"]{animation:arc ${CYCLE}s linear infinite reverse;animation-delay:${delay(i)}s}` +
-      `@media (prefers-reduced-motion:reduce){rect[data-stripe="${step}"]{animation:none}}</style>` +
+    // The stripes flow through the rainbow like the title, starting on the step's own color.
+    cycle(`rect[data-stripe="${step}"]`, `;${start(i)}`) +
       `<g data-step="${step}" data-state="${kind}">` +
       `<rect x="1" y="${BOX.y}" width="${box.toFixed(1)}" height="${BOX.height}" ${rect} stroke-width="2"/>` +
       `<text x="${(1 + box / 2).toFixed(1)}" y="26" font-size="12" text-anchor="middle" fill="${text}" ${FONT}>` +
@@ -78,12 +86,9 @@ export function titleSvg(state: State): { source: string; alt: string } {
     TITLE.x + TITLE.width + TITLE.gap,
     'title',
     GRAY,
-    // Still, each letter keeps its fill.
-    `<style>${ARC}` +
-      `tspan{animation:arc ${CYCLE}s linear infinite reverse}` +
-      `@media (prefers-reduced-motion:reduce){tspan{animation:none}}</style>` +
-      `<text x="${TITLE.x}" y="27" font-size="14" ${FONT}>` +
-      [...'ARCFLOW'].map((ch, i) => `<tspan fill="${RAINBOW[i]}" style="animation-delay:${delay(i)}s">${ch}</tspan>`).join('') +
+    cycle('text[data-title] tspan') +
+      `<text data-title="" x="${TITLE.x}" y="27" font-size="14" ${FONT}>` +
+      [...'ARCFLOW'].map((ch, i) => `<tspan fill="${RAINBOW[i]}" style="${start(i)}">${ch}</tspan>`).join('') +
       `</text>`,
   )
   const earlier = state.done.filter(s => s !== state.current)

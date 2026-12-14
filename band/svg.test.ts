@@ -43,7 +43,7 @@ test('a done step has its color as outline and a check', () => {
 
 test('a dim step has a faint outline in its color', () => {
   const source = stepSvg('build', 'dim')
-  assert.match(box(source), /stroke="#ffee00" stroke-opacity="0.45"/)
+  assert.match(box(source), /stroke="#ffee00" stroke-opacity="0.8"/)
   assert.match(box(source), />BUILD</)
 })
 
@@ -87,22 +87,24 @@ test('the title slice has two gray full-width stripes and the name', () => {
 
 test('the title letters start on the first seven step colors, and the colors move left to right', () => {
   const { source } = titleSvg(EMPTY)
-  const letters = [...source.matchAll(/<tspan fill="(#\w+)" style="animation-delay:(-?[\d.]+)s">(\w)<\/tspan>/g)]
-  assert.equal(letters.map(m => m[3]).join(''), 'ARCFLOW')
+  const letters = [...source.matchAll(/<tspan fill="(#\w+)" style="animation-delay:(-?[\d.]+)s;animation-iteration-count:([\d.]+)">(\w)<\/tspan>/g)]
+  assert.equal(letters.map(m => m[4]).join(''), 'ARCFLOW')
   assert.deepEqual(letters.map(m => m[1]), COLORS.slice(0, 7))
   // 4 s over eight colors, run backwards: a letter takes the color of the letter on its left half a second later.
   assert.deepEqual(letters.map(m => Number(m[2])), [0, -3.5, -3, -2.5, -2, -1.5, -1])
+  // The skipped part of the cycle is added back, so every letter shows one full 4 s cycle and stops on its own color.
+  assert.deepEqual(letters.map(m => Number(m[3])), [1, 1.875, 1.75, 1.625, 1.5, 1.375, 1.25])
 })
 
-test('the title cycles all eight colors every 4 s, forever', () => {
+test('the title cycles all eight colors once, in 4 s', () => {
   const { source } = titleSvg(EMPTY)
   const frames = /@keyframes arc\{(.*?)\}\}/.exec(source)?.[1] ?? ''
   assert.deepEqual(frames.match(/#\w{6}/g), [...COLORS, COLORS[0]])
-  assert.match(source, /tspan\{animation:arc 4s linear infinite reverse\}/)
+  assert.match(source, /text\[data-title\] tspan\{animation:arc 4s linear reverse\}/)
 })
 
 test('the title is still under reduce motion', () => {
-  assert.match(titleSvg(EMPTY).source, /@media \(prefers-reduced-motion:reduce\)\{tspan\{animation:none\}\}/)
+  assert.match(titleSvg(EMPTY).source, /@media \(prefers-reduced-motion:reduce\)\{text\[data-title\] tspan\{animation:none\}\}/)
 })
 
 test('the title alt names the current step and the done steps', () => {
@@ -142,12 +144,13 @@ test('a step button is named by its step and state', () => {
   assert.equal(labelFor('build', 'dim'), 'build, not started')
 })
 
-test('step stripes cycle the rainbow left to right, each starting on its step color, and stop for reduced motion', () => {
+test('step stripes cycle the rainbow once left to right, starting and ending on their step color, and stop for reduced motion', () => {
   STEPS.forEach((step, i) => {
     const source = stepSvg(step, 'dim')
-    assert.match(source, new RegExp(String.raw`rect\[data-stripe="${step}"\]\{animation:arc 4s linear infinite reverse;animation-delay:(-?[\d.]+)s\}`), step)
-    const delay = Number(/animation-delay:(-?[\d.]+)s/.exec(source)?.[1])
-    assert.equal(delay, -((8 - i) % 8) * 0.5 || 0, step)
+    assert.match(source, new RegExp(String.raw`rect\[data-stripe="${step}"\]\{animation:arc 4s linear reverse;animation-delay:(-?[\d.]+)s;animation-iteration-count:([\d.]+)\}`), step)
+    const skip = ((8 - i) % 8) * 0.5
+    assert.equal(Number(/animation-delay:(-?[\d.]+)s/.exec(source)?.[1]), -skip || 0, step)
+    assert.equal(Number(/animation-iteration-count:([\d.]+)/.exec(source)?.[1]), 1 + skip / 4, step)
     assert.match(source, new RegExp(String.raw`@media \(prefers-reduced-motion:reduce\)\{rect\[data-stripe="${step}"\]\{animation:none\}\}`), step)
   })
 })
