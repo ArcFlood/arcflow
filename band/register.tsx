@@ -68,7 +68,8 @@ export const register: Register = on => {
             const label = labelFor(step, kind)
             return (
               <Button key={step} plain label={label} onPress={() => press($, step).catch(() => undefined)}>
-                <Svg source={stepSvg(step, kind)} alt={label} isInteractive />
+                {/* A still Svg: the app refuses the whole row for an interactive one inside a Button. */}
+                <Svg source={stepSvg(step, kind)} alt={label} />
               </Button>
             )
           })}
