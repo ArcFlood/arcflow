@@ -5,7 +5,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import { COMMAND_NAMES, EMPTY, STEPS, apply, fillFor, promptTrigger, toolTrigger } from './steps.ts'
 import type { State, Step, Trigger } from './steps.ts'
-import { STRIP, kindOf, labelFor, stepSvg, stripSvg, titleSvg } from './svg.ts'
+import { STRIP, TITLE_SIZE, kindOf, labelFor, stepSvg, stripSvg, titleSvg } from './svg.ts'
 
 const band = atom({ plugin: 'arcflow', key: 'band' } as const, EMPTY)
 const load = async ($: EngineInterface): Promise<State> => ({ ...EMPTY, ...(await read($, band)) })
@@ -67,7 +67,7 @@ export const register: Register = on => {
           {strip}
           <Box flexDirection="row" gap={0} justifyContent="center">
           {/* isInteractive: the desktop app plays an SVG's animation only then. */}
-          <Svg source={source} alt={alt} isInteractive />
+          <Svg source={source} alt={alt} width={TITLE_SIZE.width} height={TITLE_SIZE.height} isInteractive />
           {STEPS.map(step => {
             const kind = kindOf(state, step)
             const label = labelFor(step, kind)

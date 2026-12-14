@@ -100,19 +100,19 @@ test('the title letters start on the first seven step colors, and the colors mov
   const letters = [...source.matchAll(/<tspan fill="(#\w+)" style="animation-delay:(-?[\d.]+)s">(\w)<\/tspan>/g)]
   assert.equal(letters.map(m => m[3]).join(''), 'ARCFLOW')
   assert.deepEqual(letters.map(m => m[1]), COLORS.slice(0, 7))
-  // 8 s over eight colors, run backwards: a letter takes the color of the letter on its left a second later.
-  assert.deepEqual(letters.map(m => Number(m[2])), [0, -7, -6, -5, -4, -3, -2])
+  // 6.4 s over eight colors, run backwards: a letter takes the color of the letter on its left 0.8 s later.
+  assert.deepEqual(letters.map(m => Number(m[2])), [0, -5.6, -4.8, -4, -3.2, -2.4, -1.6])
 })
 
-test('the title cycles all eight colors every 8 s, forever', () => {
+test('the title cycles all eight colors every 6.4 s, forever', () => {
   const { source } = titleSvg(EMPTY)
   const frames = /@keyframes arc\{(.*?)\}\}/.exec(source)?.[1] ?? ''
   assert.deepEqual(frames.match(/#\w{6}/g), [...COLORS, COLORS[0]])
-  assert.match(source, /text\[data-title\] tspan\{animation:arc 8s linear infinite reverse\}/)
+  assert.match(source, /tspan\[style\]\{animation:arc 6.4s linear infinite reverse\}/)
 })
 
 test('the title is still under reduce motion', () => {
-  assert.match(titleSvg(EMPTY).source, /@media \(prefers-reduced-motion:reduce\)\{text\[data-title\] tspan\{animation:none\}\}/)
+  assert.match(titleSvg(EMPTY).source, /@media \(prefers-reduced-motion:reduce\)\{tspan\[style\]\{animation:none\}\}/)
 })
 
 test('the title alt names the current step and the done steps', () => {
@@ -145,12 +145,12 @@ test('a step button is named by its step and state', () => {
 
 test('the step segments of the strip loop the rainbow left to right from their own colors; the title segment stays gray', () => {
   const strip = stripSvg()
-  assert.match(strip, /rect\[style\]\{animation:arc 8s linear infinite reverse\}/)
+  assert.match(strip, /rect\[style\]\{animation:arc 6.4s linear infinite reverse\}/)
   assert.match(strip, /@media \(prefers-reduced-motion:reduce\)\{rect\[style\]\{animation:none\}\}/)
   const segments = stripes(strip)
   assert.doesNotMatch(segments[0]!, /style=/)
   assert.deepEqual(
     segments.slice(1).map(r => Number(/animation-delay:(-?[\d.]+)s/.exec(r)?.[1])),
-    STEPS.map((_, i) => -((8 - i) % 8) * 1 || 0),
+    STEPS.map((_, i) => +(-((8 - i) % 8) * 0.8).toFixed(2) || 0),
   )
 })
