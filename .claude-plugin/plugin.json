@@ -1,0 +1,13 @@
+{
+  "name": "arcflow",
+  "version": "0.1.0",
+  "description": "A band above the prompt that shows the current step of the arcflow lifecycle.",
+  "author": {
+    "name": "ArcFlood"
+  },
+  "repository": "https://github.com/ArcFlood/arcflow",
+  "hooks": [
+    "./band/band.json"
+  ],
+  "types": "./band/types.d.ts"
+}

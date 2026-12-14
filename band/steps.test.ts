@@ -1,0 +1,173 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+import { COMMAND_NAMES, EMPTY, STEPS, apply, commandFor, fillFor } from './steps.ts'
+import type { State } from './steps.ts'
+import { kindOf } from './svg.ts'
+
+const run = (...triggers: Parameters<typeof apply>[1][]) => triggers.reduce(apply, EMPTY)
+const skill = (value: string) => ({ kind: 'skill' as const, value })
+const command = (value: string) => ({ kind: 'command' as const, value })
+const file = (value: string) => ({ kind: 'file' as const, value })
+
+test('every skill in the table starts its step', () => {
+  const table = {
+    'spec-driven-development': 'spec',
+    'planning-and-task-breakdown': 'plan',
+    'incremental-implementation': 'build',
+    'test-driven-development': 'test',
+    'code-review-and-quality': 'review',
+    'code-simplification': 'simplify',
+    'shipping-and-launch': 'checklist',
+    'ship-local': 'ship',
+  }
+  for (const [name, step] of Object.entries(table)) assert.equal(run(skill(name)).current, step, name)
+})
+
+test('every command in the table starts its step, with or without slash and arguments', () => {
+  const table = { spec: 'spec', plan: 'plan', build: 'build', test: 'test', review: 'review', 'code-simplify': 'simplify', 'ship-checklist': 'checklist', ship: 'ship' }
+  for (const [name, step] of Object.entries(table)) {
+    assert.equal(run(command(name)).current, step, name)
+    assert.equal(run(command(`/${name} auto`)).current, step, `/${name} auto`)
+  }
+})
+
+test('a plugin-prefixed skill maps like the plain one', () => {
+  assert.equal(run(skill('code-review-and-quality:code-review-and-quality')).current, 'review')
+})
+
+test('reading a skill or command file starts its step', () => {
+  assert.equal(run(file('/Users/x/.claude/skills/planning-and-task-breakdown/SKILL.md')).current, 'plan')
+  assert.equal(run(file('/Users/x/.claude/commands/ship-checklist.md')).current, 'checklist')
+})
+
+test('unrelated names and files change nothing', () => {
+  assert.deepEqual(run(skill('ponytail:ponytail-review')), EMPTY)
+  assert.deepEqual(run(skill('constructor')), EMPTY)
+  assert.deepEqual(run(command('/clear')), EMPTY)
+  assert.deepEqual(run(file('/repo/src/spec.md')), EMPTY)
+  assert.deepEqual(run(file('/repo/arcflow/claude/commands/review.md')), EMPTY)
+  assert.deepEqual(run(file('/repo/arcflow/claude/skills/spec-driven-development/SKILL.md')), EMPTY)
+  assert.deepEqual(run(file('/Users/x/.claude/skills/spec-driven-development/notes.md')), EMPTY)
+})
+
+test('earlier steps show as done once a later one starts', () => {
+  const s = run(command('spec'), skill('planning-and-task-breakdown'))
+  assert.equal(s.current, 'plan')
+  assert.deepEqual(s.done, ['spec', 'plan'])
+})
+
+test('a step out of order becomes current and skipped steps stay not done', () => {
+  const s = run(command('review'))
+  assert.equal(s.current, 'review')
+  assert.deepEqual(s.done, ['review'])
+})
+
+test('going back keeps later steps done', () => {
+  const s = run(command('build'), command('review'), command('build'))
+  assert.equal(s.current, 'build')
+  assert.deepEqual(s.done, ['build', 'review'])
+})
+
+test('test-driven-development during build stays on build', () => {
+  const building = run(command('build'))
+  assert.equal(apply(building, skill('test-driven-development')).current, 'build')
+  assert.equal(apply(building, file('/Users/x/.claude/skills/test-driven-development/SKILL.md')).current, 'build')
+  assert.equal(apply(building, command('/test')).current, 'test')
+})
+
+test('done is kept in lifecycle order', () => {
+  assert.deepEqual(run(command('ship'), command('spec')).done, ['spec', 'ship'])
+  assert.equal(STEPS.length, 8)
+})
+
+test('test-driven-development after build is no longer current starts test', () => {
+  assert.equal(run(command('build'), command('review'), skill('test-driven-development')).current, 'test')
+})
+
+test('commandFor names the command that starts each step', () => {
+  assert.deepEqual(STEPS.map(commandFor), ['spec', 'plan', 'build', 'test', 'review', 'code-simplify', 'ship-checklist', 'ship'])
+  for (const step of STEPS) assert.equal(apply(EMPTY, command(`/${commandFor(step)} `)).current, step)
+})
+
+test('a press fills the command only into an empty prompt box, never over a draft', () => {
+  assert.equal(fillFor('plan', ''), '/plan ')
+  assert.equal(fillFor('simplify', '  \n'), '/code-simplify ')
+  assert.equal(fillFor('plan', 'half a thought'), undefined)
+  assert.equal(fillFor('plan', '/spec '), undefined)
+})
+
+test('a prompt that starts with a path is not a command, even when the path holds a colon', () => {
+  assert.deepEqual(run(command('/tmp/a:build fails')), EMPTY)
+  assert.deepEqual(run(command('/Users/x/.claude/commands/spec.md is broken')), EMPTY)
+})
+
+test('a plugin-prefixed command maps like the plain one, whatever follows it', () => {
+  assert.equal(run(command('/arcflow:review')).current, 'review')
+  assert.equal(run(command('/spec\nthe rest of the prompt')).current, 'spec')
+  assert.equal(run(command('/spec\targs')).current, 'spec')
+  assert.equal(run(command('  /plan  ')).current, 'plan')
+})
+
+test('command text that only looks like a lifecycle command changes nothing', () => {
+  for (const text of ['', '/', '   ', '/ spec', '//spec', '/shipping', '/review.', '/plan:', '/simplify', '/checklist', '/spec-driven-development', '/toString', '/__proto__', '/a11y', '/webperf', '/constraints', '/clear'])
+    assert.deepEqual(run(command(text)), EMPTY, JSON.stringify(text))
+})
+
+test('a path that almost matches a skill or command file changes nothing', () => {
+  for (const path of [
+    '/Users/x/.claude/skills/spec-driven-development/SKILL.md.bak',
+    '/Users/x/.claude/commands/review.md.bak',
+    '/Users/x/.claude/commands/archive/review.md',
+    '/Users/x/.claude/skills/old/spec-driven-development/SKILL.md',
+    '/Users/x/my.claude/commands/review.md',
+    '/Users/x/my.claude/skills/spec-driven-development/SKILL.md',
+    '.claude/commands/review.md',
+    '/Users/x/.claude/skills/spec/SKILL.md',
+    '/Users/x/.claude/commands/spec-driven-development.md',
+    '/Users/x/.claude/commands/.md',
+    '',
+  ])
+    assert.deepEqual(run(file(path)), EMPTY, path)
+})
+
+test('every command file and every skill file in the table starts its step', () => {
+  for (const step of STEPS.filter(s => s !== 'ship'))
+    assert.equal(run(file(`/Users/x/.claude/commands/${commandFor(step)}.md`)).current, step)
+  const skills = ['spec-driven-development', 'planning-and-task-breakdown', 'incremental-implementation', 'test-driven-development', 'code-review-and-quality', 'code-simplification', 'shipping-and-launch', 'ship-local']
+  skills.forEach((name, i) => assert.equal(run(file(`/Users/x/.claude/skills/${name}/SKILL.md`)).current, STEPS[i], name))
+})
+
+test('the command.run filter is exactly the eight lifecycle commands', () => {
+  assert.deepEqual(COMMAND_NAMES, ['spec', 'plan', 'build', 'test', 'review', 'code-simplify', 'ship-checklist', 'ship'])
+})
+
+test('a skill name is never read as a command name, nor a command name as a skill', () => {
+  for (const name of ['spec', 'review', 'ship', 'code-simplify', '', ':', 'x:']) assert.deepEqual(run(skill(name)), EMPTY, name)
+})
+
+test('a step that fires twice leaves the state as it was', () => {
+  const once = run(command('spec'), command('build'))
+  assert.deepEqual(apply(once, command('/build')), once)
+  assert.deepEqual(apply(once, skill('incremental-implementation')), once)
+})
+
+test('apply never changes the state it was given', () => {
+  const before: State = { current: 'spec', done: ['spec'] }
+  Object.freeze(before.done)
+  apply(Object.freeze(before), command('plan'))
+  run(command('ship'))
+  assert.deepEqual(EMPTY, { done: [] })
+})
+
+test('stored state with unknown or repeated steps is cleaned by the next step', () => {
+  const stale = { current: 'bogus', done: ['bogus', 'spec', 'spec'] } as unknown as State
+  assert.deepEqual(apply(stale, command('plan')), { current: 'plan', done: ['spec', 'plan'] })
+})
+
+test('a full run in order ends with ship current and all eight done', () => {
+  const s = STEPS.reduce((state, step) => apply(state, command(commandFor(step))), EMPTY)
+  assert.equal(s.current, 'ship')
+  assert.deepEqual(s.done, [...STEPS])
+  assert.deepEqual(STEPS.map(step => kindOf(s, step)), [...Array(7).fill('done'), 'current'])
+})
