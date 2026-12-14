@@ -17,6 +17,12 @@ const BOX = { y: 11, height: 22, pad: 8 }
 // Seconds for a title letter to pass through all eight colors.
 const CYCLE = 4
 const TITLE = { x: 12, width: 7 * 8.4, gap: 13 }
+// The rainbow cycle, shared by the title letters and the step stripes. CSS, not SMIL: only CSS can stop
+// for prefers-reduced-motion.
+const ARC = `@keyframes arc{${[...RAINBOW, RAINBOW[0]].map((c, i) => `${i * 12.5}%{fill:${c}}`).join('')}}`
+// The cycle runs backwards, so the colors move left to right. A negative delay starts color i on itself:
+// in a reversed cycle, color i comes up (8 - i) eighths in.
+const delay = (i: number) => (-((8 - i) % 8) * CYCLE) / 8
 
 export type Kind = 'current' | 'done' | 'dim'
 
@@ -41,7 +47,8 @@ function slice(width: number, stripe: string, color: string, body: string): stri
 }
 
 export function stepSvg(step: Step, kind: Kind): string {
-  const color = RAINBOW[STEPS.indexOf(step)]!
+  const i = STEPS.indexOf(step)
+  const color = RAINBOW[i]!
   // Every box leaves room for the check mark, so the row never shifts as steps finish.
   const box = (step.length + 2) * CHAR + BOX.pad * 2
   // current: filled with the step's color. done: its outline and a check. dim: a faint outline.
@@ -55,7 +62,10 @@ export function stepSvg(step: Step, kind: Kind): string {
     box + 2,
     step,
     color,
-    `<g data-step="${step}" data-state="${kind}">` +
+    // The stripes flow through the rainbow like the title; still, each keeps the step's own color.
+    `<style>${ARC}rect[data-stripe="${step}"]{animation:arc ${CYCLE}s linear infinite reverse;animation-delay:${delay(i)}s}` +
+      `@media (prefers-reduced-motion:reduce){rect[data-stripe="${step}"]{animation:none}}</style>` +
+      `<g data-step="${step}" data-state="${kind}">` +
       `<rect x="1" y="${BOX.y}" width="${box.toFixed(1)}" height="${BOX.height}" ${rect} stroke-width="2"/>` +
       `<text x="${(1 + box / 2).toFixed(1)}" y="26" font-size="12" text-anchor="middle" fill="${text}" ${FONT}>` +
       `${kind === 'done' ? '✓ ' : ''}${step.toUpperCase()}</text>` +
@@ -68,14 +78,12 @@ export function titleSvg(state: State): { source: string; alt: string } {
     TITLE.x + TITLE.width + TITLE.gap,
     'title',
     GRAY,
-    // CSS, not SMIL: only CSS can stop for prefers-reduced-motion. Still, each letter keeps its fill.
-    `<style>@keyframes arc{${[...RAINBOW, RAINBOW[0]].map((c, i) => `${i * 12.5}%{fill:${c}}`).join('')}}` +
+    // Still, each letter keeps its fill.
+    `<style>${ARC}` +
       `tspan{animation:arc ${CYCLE}s linear infinite reverse}` +
       `@media (prefers-reduced-motion:reduce){tspan{animation:none}}</style>` +
       `<text x="${TITLE.x}" y="27" font-size="14" ${FONT}>` +
-      // The cycle runs backwards, so the colors move left to right. A negative delay starts each letter on
-      // its own color: in a reversed cycle, color i comes up (8 - i) eighths in.
-      [...'ARCFLOW'].map((ch, i) => `<tspan fill="${RAINBOW[i]}" style="animation-delay:${(-((8 - i) % 8) * CYCLE) / 8}s">${ch}</tspan>`).join('') +
+      [...'ARCFLOW'].map((ch, i) => `<tspan fill="${RAINBOW[i]}" style="animation-delay:${delay(i)}s">${ch}</tspan>`).join('') +
       `</text>`,
   )
   const earlier = state.done.filter(s => s !== state.current)

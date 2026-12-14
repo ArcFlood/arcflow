@@ -141,3 +141,13 @@ test('a step button is named by its step and state', () => {
   assert.equal(labelFor('plan', 'done'), 'plan, done')
   assert.equal(labelFor('build', 'dim'), 'build, not started')
 })
+
+test('step stripes cycle the rainbow left to right, each starting on its step color, and stop for reduced motion', () => {
+  STEPS.forEach((step, i) => {
+    const source = stepSvg(step, 'dim')
+    assert.match(source, new RegExp(String.raw`rect\[data-stripe="${step}"\]\{animation:arc 4s linear infinite reverse;animation-delay:(-?[\d.]+)s\}`), step)
+    const delay = Number(/animation-delay:(-?[\d.]+)s/.exec(source)?.[1])
+    assert.equal(delay, -((8 - i) % 8) * 0.5 || 0, step)
+    assert.match(source, new RegExp(String.raw`@media \(prefers-reduced-motion:reduce\)\{rect\[data-stripe="${step}"\]\{animation:none\}\}`), step)
+  })
+})

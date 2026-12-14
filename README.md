@@ -1,5 +1,7 @@
 # arcflow
 
+![The arcflow lifecycle band](band/banner.svg)
+
 Backup of my global Claude Code workflows from `~/.claude`.
 
 `claude/` holds: `agents/`, `commands/`, `hooks/`, `skills/`, `CLAUDE.md`, `settings.json`, and the plugin install and marketplace lists (`plugins/*.json`). Plugin caches, sessions, projects and history are not copied.
@@ -17,7 +19,7 @@ Copy the contents of `claude/` into `~/.claude/`, then reinstall the plugins lis
 
 ## Lifecycle band
 
-A strip above the prompt in the Claude desktop app that shows which step of the lifecycle the session is on: `spec → plan → build → test → review → simplify → checklist → ship`. Each step has its own color. The current step is filled with it, steps already started carry a check mark, the rest are dim. The `ARCFLOW` title cycles through the step colors. In a terminal it draws as plain text.
+A strip above the prompt in the Claude desktop app that shows which step of the lifecycle the session is on: `spec → plan → build → test → review → simplify → checklist → ship`. Each step has its own color. The current step is filled with it, steps already started carry a check mark, the rest are dim. The `ARCFLOW` title and the stripes above and below the steps cycle through the step colors. In a terminal it draws as plain text.
 
 Each step is a button: a press puts the step's command (`/plan `) in the prompt box, and you press Enter to run it. If the box already holds text, the press does nothing and a toast says to clear it first.
 
@@ -50,6 +52,8 @@ Start a new session. To update, pull the repo and start a new session.
 ```bash
 node --test "band/*.test.ts"
 ```
+
+After changing `band/svg.ts`, rebuild the banner at the top of this file with `node band/banner.ts`.
 
 Needs Node 24 or later. The tests cover `band/steps.ts` and `band/svg.ts`; `band/register.tsx` runs only inside the app.
 
