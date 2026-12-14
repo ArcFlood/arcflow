@@ -22,5 +22,13 @@
     },
     "installLocation": "/Users/campusproductionsintern/.claude/plugins/marketplaces/addy-agent-skills",
     "lastUpdated": "2026-12-01T23:18:55.720Z"
+  },
+  "arcflow": {
+    "source": {
+      "source": "directory",
+      "path": "/Users/campusproductionsintern/Documents/Claude/arcflow"
+    },
+    "installLocation": "/Users/campusproductionsintern/Documents/Claude/arcflow",
+    "lastUpdated": "2026-12-14T02:37:36.789Z"
   }
 }

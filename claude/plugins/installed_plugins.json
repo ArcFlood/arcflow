@@ -27,6 +27,16 @@
           "sourceIsExternal": true
         }
       }
+    ],
+    "arcflow@arcflow": [
+      {
+        "scope": "user",
+        "installPath": "/Users/campusproductionsintern/.claude/plugins/cache/arcflow/arcflow/0.0.1",
+        "version": "0.0.1",
+        "installedAt": "2026-12-14T02:37:36.791Z",
+        "lastUpdated": "2026-12-14T02:37:36.791Z",
+        "gitCommitSha": "299e4f43598432578ad15961a1986464e99aabf8"
+      }
     ]
   }
 }
