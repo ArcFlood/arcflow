@@ -1,0 +1,11 @@
+{
+  "name": "arcflow",
+  "owner": { "name": "ArcFlood" },
+  "plugins": [
+    {
+      "name": "arcflow",
+      "source": "./",
+      "description": "A band above the prompt that shows the current step of the arcflow lifecycle."
+    }
+  ]
+}

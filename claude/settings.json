@@ -2,7 +2,8 @@
   "enableWorkflows": true,
   "enabledPlugins": {
     "ponytail@ponytail": true,
-    "agent-skills@addy-agent-skills": false
+    "agent-skills@addy-agent-skills": false,
+    "arcflow@arcflow": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
@@ -21,6 +22,12 @@
       "source": {
         "source": "github",
         "repo": "addyosmani/agent-skills"
+      }
+    },
+    "arcflow": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/campusproductionsintern/Documents/Claude/arcflow"
       }
     }
   },

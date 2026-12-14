@@ -15,6 +15,44 @@ git add -A && git commit -m "Sync workflows" && git push
 
 Copy the contents of `claude/` into `~/.claude/`, then reinstall the plugins listed in `claude/plugins/installed_plugins.json`.
 
+## Lifecycle band
+
+A strip above the prompt in the Claude desktop app that shows which step of the lifecycle the session is on: `spec → plan → build → test → review → simplify → checklist → ship`. Each step has its own color. The current step is filled with it, steps already started carry a check mark, the rest are dim. The `ARCFLOW` title cycles through the step colors. In a terminal it draws as plain text.
+
+Each step is a button: a press puts the step's command (`/plan `) in the prompt box, and you press Enter to run it. If the box already holds text, the press does nothing and a toast says to clear it first.
+
+A step starts when its skill loads, its command runs, or its skill or command file is read. The table is in `band/steps.ts`.
+
+### Install
+
+Add to `~/.claude/settings.json`, with the path of your clone:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "arcflow": { "source": { "source": "directory", "path": "/path/to/arcflow" } }
+  },
+  "enabledPlugins": { "arcflow@arcflow": true }
+}
+```
+
+Start a new session. To update, pull the repo and start a new session.
+
+### Limits
+
+- It shows which step started, not whether the step finished.
+- Each session keeps its own step. `/clear` resets it.
+- A press never runs a command on its own, and the buttons and animation are desktop only.
+- Whether the title stops under the macOS reduce-motion setting has not been checked.
+
+### Tests
+
+```bash
+node --test "band/*.test.ts"
+```
+
+Needs Node 24 or later. The tests cover `band/steps.ts` and `band/svg.ts`; `band/register.tsx` runs only inside the app.
+
 ## Plugins
 
 Third-party plugins are referenced, not copied:
