@@ -17,7 +17,7 @@ const STRIPE = 4
 const HEIGHT = 36
 const BOX = { y: 7, height: 22, pad: 8 }
 // Seconds for a title letter or stripe to pass through all eight colors. It loops for as long as the band shows.
-const CYCLE = 8
+const CYCLE = 6.4
 const TITLE = { x: 12, width: 7 * 8.4, gap: 13 }
 // The rainbow cycle on `selector`, shared by the title letters and the step stripes. CSS, not SMIL: only
 // CSS can stop for prefers-reduced-motion, where each element keeps its own fill.
@@ -27,7 +27,7 @@ const cycle = (selector: string, rule = '') =>
   `@media (prefers-reduced-motion:reduce){${selector}{animation:none}}</style>`
 // The cycle runs backwards, so the colors move left to right. A negative delay starts color i on itself:
 // in a reversed cycle, color i comes up (8 - i) eighths in.
-const start = (i: number) => `animation-delay:${(-((8 - i) % 8) * CYCLE) / 8}s`
+const start = (i: number) => `animation-delay:${+((-((8 - i) % 8) * CYCLE) / 8).toFixed(2) || 0}s`
 
 const titleWidth = TITLE.x + TITLE.width + TITLE.gap
 // Every box leaves room for the check mark, so the row never shifts as steps finish.
@@ -35,6 +35,7 @@ const boxWidth = (step: Step) => (step.length + 2) * CHAR + BOX.pad * 2
 
 // The strip's size in CSS pixels. The app draws an animated Svg in a frame, which needs it given.
 export const STRIP = { width: titleWidth + STEPS.reduce((sum, step) => sum + boxWidth(step) + 2, 0), height: STRIPE }
+export const TITLE_SIZE = { width: titleWidth, height: HEIGHT }
 
 export type Kind = 'current' | 'done' | 'dim'
 
@@ -92,8 +93,9 @@ export function stepSvg(step: Step, kind: Kind): string {
 export function titleSvg(state: State): { source: string; alt: string } {
   const source = slice(
     titleWidth,
-    cycle('text[data-title] tspan') +
-      `<text data-title="" x="${TITLE.x}" y="23" font-size="14" ${FONT}>` +
+    // tspan[style], not a data- attribute: the app's frame drops data- attributes, which left the title still.
+    cycle('tspan[style]') +
+      `<text x="${TITLE.x}" y="23" font-size="14" ${FONT}>` +
       [...'ARCFLOW'].map((ch, i) => `<tspan fill="${RAINBOW[i]}" style="${start(i)}">${ch}</tspan>`).join('') +
       `</text>`,
   )
