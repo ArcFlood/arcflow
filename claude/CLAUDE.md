@@ -2,8 +2,8 @@
 
 Three layers stack. Each owns one job. Do not mix their jobs.
 
-1. **caveman** — reply voice only. Always on via SessionStart hook. Never changes code, commits, docs, or PRs.
-2. **ponytail** — code size. Always on via hook. Smallest complete change; skip features nobody asked for.
+1. **caveman** — Always on via SessionStart hook. Never changes code functionality.
+2. **ponytail** — code size. Always on via SessionStart hook. Smallest complete change; skip features nobody asked for.
 3. **agent-skills** (`~/.claude/skills`, unprefixed names) — process for the task. Load the matching skill from its description; do not wait for a slash command.
 
 When a skill's process and ponytail conflict: follow the skill's steps (spec, plan, tests, review), but keep the code ponytail-sized. Never let ponytail cut tests, validation, security, or error handling.
@@ -39,7 +39,7 @@ Extra: `/a11y` (UI changes), `/webperf` (page-load changes), `/constraints`.
 - Spec written: approve it or ask for changes.
 - Plan written: approve it.
 - A finding needs a decision (fix now or accept the risk).
-- `/ship-checklist` says GO: type `/ship`, or merge the PR yourself. Never merge for them.
+- `/ship-checklist` says GO: type `/ship`, or merge the PR yourself.
 - Anything the permission rules block.
 
 After every finished task, name where it is in the lifecycle and what comes next, even when nothing is left ("Lifecycle done: merge PR #N.").
