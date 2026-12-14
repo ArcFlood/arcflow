@@ -3,7 +3,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import { COMMAND_NAMES, EMPTY, STEPS, apply, fillFor } from './steps.ts'
+import { COMMAND_NAMES, EMPTY, STEPS, apply, fillFor, promptTrigger, toolTrigger } from './steps.ts'
 import type { State, Step, Trigger } from './steps.ts'
 import { kindOf, labelFor, stepSvg, titleSvg } from './svg.ts'
 
@@ -22,12 +22,11 @@ async function press($: EngineInterface, step: Step): Promise<void> {
 export const register: Register = on => {
   // A skill loaded with the Skill tool, or its file (or a command's file) read directly.
   on('tool.call', async ($, e, next) => {
-    if (e.tool !== 'Skill' && e.tool !== 'Read') return next(e)
+    const trigger = toolTrigger(e)
+    if (trigger === undefined) return next(e)
     const ran = await next(e)
-    if (ran.deny !== undefined || ran.isError) return ran
-    const value: unknown = e.tool === 'Skill' ? e.skill : e.file_path
     // The tool already ran: a tracking failure is no reason to leave this hook by its catch.
-    if (typeof value === 'string') await fire($, { kind: e.tool === 'Skill' ? 'skill' : 'file', value }).catch(() => undefined)
+    if (ran.deny === undefined && !ran.isError) await fire($, trigger).catch(() => undefined)
     return ran
   }).catch(($, e, next) => next(e))
 
@@ -39,9 +38,8 @@ export const register: Register = on => {
 
   // A command the user typed, in case it reaches the model as a prompt and not as a command run.
   on('prompt.submit', async ($, e, next) => {
-    const text = e.text.trim()
-    // Only the person's own prompt: a channel or another session must not move the band.
-    if ((e.origin.kind === 'composer' || e.origin.kind === 'bridge') && text.startsWith('/')) await fire($, { kind: 'command', value: text })
+    const trigger = promptTrigger(e.text, e.origin.kind)
+    if (trigger !== undefined) await fire($, trigger)
     return next(e)
   }).catch(($, e, next) => next(e))
 

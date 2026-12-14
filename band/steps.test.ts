@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { COMMAND_NAMES, EMPTY, STEPS, apply, commandFor, fillFor } from './steps.ts'
+import { COMMAND_NAMES, EMPTY, STEPS, apply, commandFor, fillFor, promptTrigger, toolTrigger } from './steps.ts'
 import type { State } from './steps.ts'
 import { kindOf } from './svg.ts'
 
@@ -138,8 +138,10 @@ test('every command file and every skill file in the table starts its step', () 
   skills.forEach((name, i) => assert.equal(run(file(`/Users/x/.claude/skills/${name}/SKILL.md`)).current, STEPS[i], name))
 })
 
-test('the command.run filter is exactly the eight lifecycle commands', () => {
-  assert.deepEqual(COMMAND_NAMES, ['spec', 'plan', 'build', 'test', 'review', 'code-simplify', 'ship-checklist', 'ship'])
+test('the command.run filter is the eight lifecycle commands and the name /ship resolves to', () => {
+  assert.deepEqual(COMMAND_NAMES, ['spec', 'plan', 'build', 'test', 'review', 'code-simplify', 'ship-checklist', 'ship', 'ship-local'])
+  assert.equal(run(command('ship-local')).current, 'ship')
+  assert.equal(commandFor('ship'), 'ship')
 })
 
 test('a skill name is never read as a command name, nor a command name as a skill', () => {
@@ -170,4 +172,29 @@ test('a full run in order ends with ship current and all eight done', () => {
   assert.equal(s.current, 'ship')
   assert.deepEqual(s.done, [...STEPS])
   assert.deepEqual(STEPS.map(step => kindOf(s, step)), [...Array(7).fill('done'), 'current'])
+})
+
+test('a slash prompt from the person is a command trigger', () => {
+  for (const origin of ['composer', 'bridge', 'sdk'])
+    assert.deepEqual(promptTrigger('  /plan the next bit', origin), { kind: 'command', value: '/plan the next bit' }, origin)
+})
+
+test('a prompt that is not the person\'s, or not a slash prompt, is no trigger', () => {
+  for (const origin of ['plugin', 'channel', 'peer', 'peer-send-message', 'task-notification', 'scheduled-trigger', 'projects-relay', 'coordinator', 'observer', 'unclassified'])
+    assert.equal(promptTrigger('/ship', origin), undefined, origin)
+  assert.equal(promptTrigger('ship it', 'composer'), undefined)
+  assert.equal(promptTrigger('', 'composer'), undefined)
+})
+
+test('a Skill or Read call in the main loop is a trigger', () => {
+  assert.deepEqual(toolTrigger({ tool: 'Skill', skill: 'code-review-and-quality' }), { kind: 'skill', value: 'code-review-and-quality' })
+  assert.deepEqual(toolTrigger({ tool: 'Read', file_path: '/Users/x/.claude/commands/plan.md' }), { kind: 'file', value: '/Users/x/.claude/commands/plan.md' })
+})
+
+test('a subagent\'s call, another tool, or a call with no name is no trigger', () => {
+  assert.equal(toolTrigger({ tool: 'Skill', skill: 'test-driven-development', agentId: 'a1' }), undefined)
+  assert.equal(toolTrigger({ tool: 'Read', file_path: '/Users/x/.claude/commands/plan.md', agentId: 'a1' }), undefined)
+  assert.equal(toolTrigger({ tool: 'Bash', file_path: '/Users/x/.claude/commands/plan.md' }), undefined)
+  assert.equal(toolTrigger({ tool: 'Skill' }), undefined)
+  assert.equal(toolTrigger({ tool: 'Read', file_path: 42 }), undefined)
 })

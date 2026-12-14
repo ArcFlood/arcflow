@@ -29,6 +29,8 @@ const COMMANDS = new Map<string, Step>([
   ['code-simplify', 'simplify'],
   ['ship-checklist', 'checklist'],
   ['ship', 'ship'],
+  // What the engine resolves `/ship` to before `command.run`.
+  ['ship-local', 'ship'],
 ])
 
 export const COMMAND_NAMES = [...COMMANDS.keys()]
@@ -63,4 +65,18 @@ export function apply(state: State, trigger: Trigger): State {
   // /build loads test-driven-development too: that is still the build step.
   if (skill === 'test-driven-development' && state.current === 'build') return state
   return { current: step, done: STEPS.filter(s => s === step || state.done.includes(s)) }
+}
+
+// The trigger in a submitted prompt: a slash command the person sent. A channel, another session, a
+// schedule or a plugin must not move the band. `sdk` is how the desktop app's own prompts arrive.
+export const promptTrigger = (text: string, origin: string): Trigger | undefined =>
+  ['composer', 'bridge', 'sdk'].includes(origin) && text.trim().startsWith('/') ? { kind: 'command', value: text.trim() } : undefined
+
+// The trigger in a tool call: a skill loaded or a file read by the main loop. A subagent's calls
+// (`agentId` set) are its own work, not a step of the session.
+export function toolTrigger(call: { tool: string; skill?: unknown; file_path?: unknown; agentId?: string | undefined }): Trigger | undefined {
+  if (call.agentId !== undefined) return undefined
+  if (call.tool === 'Skill' && typeof call.skill === 'string') return { kind: 'skill', value: call.skill }
+  if (call.tool === 'Read' && typeof call.file_path === 'string') return { kind: 'file', value: call.file_path }
+  return undefined
 }
