@@ -42,9 +42,9 @@ A step becomes current when any of its triggers fires in the session:
 ## Behavior
 
 - No step has fired yet: all eight steps show dimmed, none marked.
-- A step fires: it is marked current; steps that fired earlier in the session show as done; the rest stay dimmed.
+- A step fires: it is marked current; earlier steps in the lifecycle that have fired show as done; the rest stay dimmed.
 - A step fires out of order (for example `review` with no `spec`): it is still marked current. Skipped steps stay dimmed, not done.
-- An earlier step fires again (for example back to `build` after `review`): it becomes current; later steps keep their done mark.
+- An earlier step fires again (for example back to `build` after `review`): it becomes current, and every later step loses its done mark until it runs again (changed 2026-12-14 at the person's request). Only a skill load or a command goes back or skips ahead; reading a step's skill or command file moves the band only to the next step, and any other file read changes nothing.
 - `/clear` starts over: nothing marked.
 - State is per session. Two sessions never share a step.
 

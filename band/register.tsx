@@ -1,23 +1,16 @@
 // The arcflow band: shows which lifecycle step the session is on. Tracking and drawing only; the
-// rules live in steps.ts and the look in svg.ts.
+// rules live in steps.ts, a button's press in press.ts and the look in svg.ts.
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import { COMMAND_NAMES, EMPTY, STEPS, apply, fillFor, promptTrigger, toolTrigger } from './steps.ts'
-import type { State, Step, Trigger } from './steps.ts'
+import { press } from './press.ts'
+import { COMMAND_NAMES, EMPTY, STEPS, apply, promptTrigger, toolTrigger } from './steps.ts'
+import type { State, Trigger } from './steps.ts'
 import { STRIP, TITLE_SIZE, kindOf, labelFor, stepSvg, stripSvg, titleSvg } from './svg.ts'
 
 const band = atom({ plugin: 'arcflow', key: 'band' } as const, EMPTY)
 const load = async ($: EngineInterface): Promise<State> => ({ ...EMPTY, ...(await read($, band)) })
 const fire = ($: EngineInterface, trigger: Trigger) => update($, band, s => apply({ ...EMPTY, ...s }, trigger))
-
-// A step's button: its command goes in the prompt box for the person to run. Never submits, and never
-// writes over a draft (fill replaces the box). The app puts the plugin's name before the toast.
-async function press($: EngineInterface, step: Step): Promise<void> {
-  const text = fillFor(step, (await $.prompt.read()).text)
-  if (text === undefined) return void $.ui.toast('clear the prompt box first')
-  await $.prompt.fill({ text })
-}
 
 export const register: Register = on => {
   // A skill loaded with the Skill tool, or its file (or a command's file) read directly.
