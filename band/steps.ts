@@ -3,7 +3,7 @@
 export const STEPS = ['spec', 'plan', 'build', 'test', 'review', 'simplify', 'checklist', 'ship'] as const
 export type Step = (typeof STEPS)[number]
 
-// `done` holds every step that has started, the current one included, in lifecycle order.
+// `done` holds the current step and every earlier step that has started, in lifecycle order.
 export type State = { current?: Step; done: Step[] }
 export const EMPTY: State = { done: [] }
 
@@ -38,9 +38,25 @@ export const COMMAND_NAMES = [...COMMANDS.keys()]
 // The command that starts a step: what its button puts in the prompt box.
 export const commandFor = (step: Step): string => COMMAND_NAMES.find(name => COMMANDS.get(name) === step)!
 
-// What a step's button puts in the prompt box, or undefined when the box holds a draft: a fill replaces it.
-export const fillFor = (step: Step, draft: string): string | undefined =>
-  draft.trim() === '' ? `/${commandFor(step)} ` : undefined
+// What a step's button puts in the prompt box: the command alone in an empty box, else after the draft.
+// Undefined when the draft already ends with it: nothing to add, and the press only arms the step (press.ts).
+export function fillFor(step: Step, draft: string): { text: string; mode: 'replace' | 'append' } | undefined {
+  const command = `/${commandFor(step)}`
+  // Append to an empty box: replace would wipe anything typed between the read and the fill.
+  if (draft === '') return { text: `${command} `, mode: 'append' }
+  if (draft.trim() === '') return { text: `${command} `, mode: 'replace' }
+  // A word of its own: `docs/plan` is a path, not the command. Names are [\w-] only, so safe in a RegExp.
+  if (new RegExp(`(^|\\s)${command}$`).test(draft.trimEnd())) return undefined
+  return { text: `${/\s$/.test(draft) ? '' : ' '}${command} `, mode: 'append' }
+}
+
+// How a repeat press sends the draft: a draft led by a command runs it, anything else goes as a message.
+// A first word with a slash inside (`/Users/me`) is a path, not a command.
+export function sendFor(draft: string): { command: string; args: string } | { text: string } {
+  const text = draft.trim()
+  const led = /^\/([\w-]+(?::[\w-]+)*)(?:\s+([\s\S]*))?$/.exec(text)
+  return led ? { command: led[1]!, args: led[2] ?? '' } : { text }
+}
 
 // A plugin prefix (`x:x`, `agent-skills:x`) names the same skill or command as plain `x`.
 const bare = (name: string) => name.split(':').pop() ?? name
@@ -64,7 +80,12 @@ export function apply(state: State, trigger: Trigger): State {
   if (step === undefined) return state
   // /build loads test-driven-development too: that is still the build step.
   if (skill === 'test-driven-development' && state.current === 'build') return state
-  return { current: step, done: STEPS.filter(s => s === step || state.done.includes(s)) }
+  // Going back unchecks every later step: they must run again.
+  const at = STEPS.indexOf(step)
+  // A file read moves the band only to the current step or the next one: reading another step's file to check
+  // something is not running it. Loads and commands go anywhere.
+  if (trigger.kind === 'file' && state.current !== undefined && ![0, 1].includes(at - STEPS.indexOf(state.current))) return state
+  return { current: step, done: STEPS.filter((s, i) => s === step || (i < at && state.done.includes(s))) }
 }
 
 // The trigger in a submitted prompt: a slash command the person sent. A channel, another session, a

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { COMMAND_NAMES, EMPTY, STEPS, apply, commandFor, fillFor, promptTrigger, toolTrigger } from './steps.ts'
+import { COMMAND_NAMES, EMPTY, STEPS, apply, commandFor, fillFor, sendFor, promptTrigger, toolTrigger } from './steps.ts'
 import type { State } from './steps.ts'
 import { kindOf } from './svg.ts'
 
@@ -63,10 +63,41 @@ test('a step out of order becomes current and skipped steps stay not done', () =
   assert.deepEqual(s.done, ['review'])
 })
 
-test('going back keeps later steps done', () => {
-  const s = run(command('build'), command('review'), command('build'))
-  assert.equal(s.current, 'build')
-  assert.deepEqual(s.done, ['build', 'review'])
+test('going back unchecks every later step and keeps earlier ones', () => {
+  const s = run(command('spec'), command('plan'), command('build'), command('review'), command('plan'))
+  assert.equal(s.current, 'plan')
+  assert.deepEqual(s.done, ['spec', 'plan'])
+})
+
+test('going back by a skill load unchecks later steps too', () => {
+  const s = run(command('spec'), command('plan'), command('build'), command('test'), command('review'), skill('test-driven-development'))
+  assert.deepEqual(s, { current: 'test', done: ['spec', 'plan', 'build', 'test'] })
+})
+
+test('reading an earlier step\'s skill or command file never moves the band back', () => {
+  const at = run(command('spec'), command('plan'), command('review'))
+  assert.deepEqual(apply(at, file('/Users/x/.claude/skills/spec-driven-development/SKILL.md')), at)
+  assert.deepEqual(apply(at, file('/Users/x/.claude/commands/plan.md')), at)
+})
+
+test('reading a later step\'s command file still moves the band forward', () => {
+  const s = apply(run(command('review')), file('/Users/x/.claude/commands/code-simplify.md'))
+  assert.equal(s.current, 'simplify')
+})
+
+test('a file read never jumps past the next step', () => {
+  const at = run(command('build'))
+  assert.deepEqual(apply(at, file('/Users/x/.claude/commands/ship.md')), at)
+})
+
+test('after a stray read is ignored, the next step\'s file still moves the band', () => {
+  const s = [file('/Users/x/.claude/commands/ship.md'), file('/Users/x/.claude/commands/test.md')].reduce(apply, run(command('build')))
+  assert.equal(s.current, 'test')
+})
+
+test('going back to the first step leaves only it done', () => {
+  const s = run(command('spec'), command('build'), command('review'), command('spec'))
+  assert.deepEqual(s, { current: 'spec', done: ['spec'] })
 })
 
 test('test-driven-development during build stays on build', () => {
@@ -77,7 +108,9 @@ test('test-driven-development during build stays on build', () => {
 })
 
 test('done is kept in lifecycle order', () => {
-  assert.deepEqual(run(command('ship'), command('spec')).done, ['spec', 'ship'])
+  // A hand-made state apply never produces: done out of order.
+  const unordered = { current: 'review', done: ['review', 'spec'] } as State
+  assert.deepEqual(apply(unordered, command('ship')).done, ['spec', 'review', 'ship'])
   assert.equal(STEPS.length, 8)
 })
 
@@ -90,11 +123,62 @@ test('commandFor names the command that starts each step', () => {
   for (const step of STEPS) assert.equal(apply(EMPTY, command(`/${commandFor(step)} `)).current, step)
 })
 
-test('a press fills the command only into an empty prompt box, never over a draft', () => {
-  assert.equal(fillFor('plan', ''), '/plan ')
-  assert.equal(fillFor('simplify', '  \n'), '/code-simplify ')
-  assert.equal(fillFor('plan', 'half a thought'), undefined)
-  assert.equal(fillFor('plan', '/spec '), undefined)
+test('a press fills an empty prompt box and appends after a draft, never over it', () => {
+  assert.deepEqual(fillFor('plan', ''), { text: '/plan ', mode: 'append' })
+  assert.deepEqual(fillFor('simplify', '  \n'), { text: '/code-simplify ', mode: 'replace' })
+  assert.deepEqual(fillFor('plan', 'half a thought'), { text: ' /plan ', mode: 'append' })
+  assert.deepEqual(fillFor('plan', 'half a thought\n'), { text: '/plan ', mode: 'append' })
+  assert.deepEqual(fillFor('plan', '/spec '), { text: '/plan ', mode: 'append' })
+})
+
+test('a press again (Enter on the focused button) does not add the command twice', () => {
+  assert.equal(fillFor('plan', '/plan '), undefined)
+  assert.equal(fillFor('plan', 'do this /plan '), undefined)
+})
+
+test('a draft that ends in a path with the command\'s name still gets the command', () => {
+  assert.deepEqual(fillFor('plan', 'read docs/plan'), { text: ' /plan ', mode: 'append' })
+})
+
+test('only the command as the draft\'s last word counts as a repeat press', () => {
+  assert.deepEqual(fillFor('ship', 'do /ship-checklist'), { text: ' /ship ', mode: 'append' })
+  assert.deepEqual(fillFor('checklist', 'do /ship'), { text: ' /ship-checklist ', mode: 'append' })
+  assert.deepEqual(fillFor('plan', '/plan more'), { text: ' /plan ', mode: 'append' })
+  assert.equal(fillFor('plan', '/plan'), undefined)
+  assert.equal(fillFor('simplify', 'x /code-simplify'), undefined)
+})
+
+test('any whitespace separates the command: tabs and Windows line ends too', () => {
+  assert.deepEqual(fillFor('plan', 'x\r\n'), { text: '/plan ', mode: 'append' })
+  assert.deepEqual(fillFor('plan', 'x\t'), { text: '/plan ', mode: 'append' })
+  assert.equal(fillFor('plan', 'x /plan\r\n'), undefined)
+  assert.equal(fillFor('plan', 'x\t/plan'), undefined)
+})
+
+test('a repeat press sends a draft that starts with a command as that command run', () => {
+  assert.deepEqual(sendFor('/plan '), { command: 'plan', args: '' })
+  assert.deepEqual(sendFor('/code-simplify'), { command: 'code-simplify', args: '' })
+  assert.deepEqual(sendFor('/agent-skills:spec a page'), { command: 'agent-skills:spec', args: 'a page' })
+  assert.deepEqual(sendFor('/spec a login page\n/plan '), { command: 'spec', args: 'a login page\n/plan' })
+})
+
+test('a command run reads its name and args across any whitespace', () => {
+  assert.deepEqual(sendFor('  /plan x'), { command: 'plan', args: 'x' })
+  assert.deepEqual(sendFor('\n/spec a'), { command: 'spec', args: 'a' })
+  assert.deepEqual(sendFor('/a:b:c x'), { command: 'a:b:c', args: 'x' })
+  assert.deepEqual(sendFor('/spec  two  spaces'), { command: 'spec', args: 'two  spaces' })
+  assert.deepEqual(sendFor('/plan\targs'), { command: 'plan', args: 'args' })
+  assert.deepEqual(sendFor('/plan\r\n'), { command: 'plan', args: '' })
+})
+
+test('a bare slash or a slash then a space is a message, not a command', () => {
+  assert.deepEqual(sendFor('/'), { text: '/' })
+  assert.deepEqual(sendFor('/ plan'), { text: '/ plan' })
+})
+
+test('a repeat press sends any other draft as the person\'s message', () => {
+  assert.deepEqual(sendFor('do this /plan '), { text: 'do this /plan' })
+  assert.deepEqual(sendFor('/Users/me/notes /plan'), { text: '/Users/me/notes /plan' })
 })
 
 test('a prompt that starts with a path is not a command, even when the path holds a colon', () => {
