@@ -19,7 +19,7 @@ Copy the contents of `claude/` into `~/.claude/`, then reinstall the plugins lis
 
 ## Lifecycle band
 
-A strip above the prompt in the Claude desktop app that shows which step of the lifecycle the session is on: `spec → plan → build → test → review → simplify → checklist → ship`. Each step has its own color. The current step is filled with it, steps already started carry a check mark, the rest are dim. The `ARCFLOW` title and the stripes above and below the steps run through the step colors once, then rest on their own. In a terminal it draws as plain text.
+A strip above the prompt in the Claude desktop app that shows which step of the lifecycle the session is on: `spec → plan → build → test → review → simplify → checklist → ship`. Each step has its own color. The current step is filled with it, steps already started carry a check mark, the rest are dim. The `ARCFLOW` title and the stripes above and below the steps cycle through the step colors for as long as the band shows; reduced motion keeps them still. In a terminal it draws as plain text.
 
 Each step is a button: a press puts the step's command (`/plan `) in the prompt box, and you press Enter to run it. If the box already holds text, the press does nothing and a toast says to clear it first.
 
