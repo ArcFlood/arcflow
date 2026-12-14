@@ -33,7 +33,9 @@ If a skill exists under several names (`agent-skills:x`, `x:x`, plain `x`), use 
 
 Extra: `/a11y` (UI changes), `/webperf` (page-load changes), `/constraints`.
 
-**Advance on your own.** When a step finishes, start the next one in the same turn: load its skill, or follow its file in `~/.claude/commands/` (those files cannot be invoked as commands by you; read and follow them). Run `/a11y` before `/ship-checklist` when the change touches UI. Skip a step only when it clearly does not apply, and say so in one line.
+**Every task that changes files goes through arcflow.** Questions and read-only requests do not start it. Do the work by loading each step's skill, never by doing the same work by hand. A structured process is what ensures quality output: its steps catch what hand work skips (a test seen failing first, a review, a security pass), and the arcflow band shows only steps whose skill or command ran. A small bug fix is a task too: `debugging-and-error-recovery`, then build and test, then review onward. Only the person can skip one of the eight steps above, by asking. `/ship`, and any commit, push or merge, waits for the person. An extra (`/a11y`, `/webperf`, `/constraints`) that does not apply is skipped with one line saying so, which the person can overrule.
+
+**Advance on your own.** When a step finishes, start the next one in the same turn: load its skill, or follow its file in `~/.claude/commands/` (those files cannot be invoked as commands by you; read and follow them). Run `/a11y` before `/ship-checklist` when the change touches UI.
 
 **Stop only where the user is needed**, and end that message with the exact next thing to type or do:
 - Spec written: approve it or ask for changes.

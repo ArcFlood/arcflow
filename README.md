@@ -13,6 +13,10 @@ Backup of my global Claude Code workflows from `~/.claude`.
 git add -A && git commit -m "Sync workflows" && git push
 ```
 
+## For an AI setting arcflow up
+
+Every task that changes files goes through the arcflow lifecycle; questions and read-only requests do not. Load each step's skill, from `/spec` up to `/ship-checklist`. `/ship`, and any commit, push or merge, waits for the person to type it or ask. Small bug fixes are included; they start at `debugging-and-error-recovery`, not at `/spec`. Only the person can skip a step, by asking. A structured process is what ensures quality output, so doing the same work by hand does not count. The full rule, with its exceptions, is in `claude/CLAUDE.md`; a restore copies it to `~/.claude/CLAUDE.md`, after the person confirms.
+
 ## Restore on a new machine
 
 Copy the contents of `claude/` into `~/.claude/`, then reinstall the plugins listed in `claude/plugins/installed_plugins.json`.
@@ -55,7 +59,7 @@ node --test "band/*.test.ts"
 
 After changing `band/svg.ts`, rebuild the banner at the top of this file with `node band/banner.ts`. A test fails until you do.
 
-Needs Node 24 or later. The tests cover `band/steps.ts`, `band/press.ts` (with a stand-in engine), `band/svg.ts` and the banner; `band/register.tsx` runs only inside the app.
+Needs Node 24 or later. The tests cover `band/steps.ts`, `band/press.ts` (with a stand-in engine), `band/svg.ts`, the banner, and the arcflow rule text in `README.md` and `claude/CLAUDE.md`; `band/register.tsx` runs only inside the app.
 
 ## Plugins
 
