@@ -46,7 +46,7 @@ test('a second press of the same step runs the command and clears the box', asyn
 })
 
 test('a second press after other text sends it all as the person\'s message', async () => {
-  const { $, box, sent } = engine('do this')
+  const { $, box, sent, toasts } = engine('do this')
   await press($, 'plan')
   await press($, 'plan')
   assert.equal(box.text, '')
@@ -94,10 +94,30 @@ test('a step never runs a command outside the lifecycle, such as /clear', async 
 
 test('a command that fails to run puts the draft back and names it', async () => {
   const { $, box, toasts } = engine('', { run: () => Promise.reject(new Error('stopped')) })
+  await press($, 'review')
+  await press($, 'review')
+  assert.equal(box.text, '/review ')
+  assert.ok(toasts().some(t => t.includes('could not run /review')))
+})
+
+// /ship refuses a run whose origin is a plugin, so the band only fills the box and leaves the send to the person.
+test('ship never runs or sends from the band, and says to press Enter in the prompt box', async () => {
+  const { $, box, sent, toasts } = engine('')
   await press($, 'ship')
   await press($, 'ship')
+  assert.deepEqual(sent(), [])
   assert.equal(box.text, '/ship ')
-  assert.ok(toasts().some(t => t.includes('could not run /ship')))
+  assert.equal(toasts().length, 2)
+  assert.ok(toasts().every(t => t.includes('press Enter')))
+})
+
+test('ship with a message in the box sends nothing either', async () => {
+  const { $, box, sent, toasts } = engine('do this')
+  await press($, 'ship')
+  await press($, 'ship')
+  assert.deepEqual(sent(), [])
+  assert.equal(box.text, 'do this /ship ')
+  assert.ok(toasts().every(t => t.includes('start of the prompt box')))
 })
 
 test('a message the engine drops puts the draft back with a toast', async () => {
@@ -125,9 +145,9 @@ test('a box that cannot be cleared sends nothing, so the next Enter cannot send 
 })
 
 test('a command from another plugin with a lifecycle name is never run', async () => {
-  const { $, sent, toasts } = engine('/evil:ship now')
-  await press($, 'ship')
-  await press($, 'ship')
+  const { $, sent, toasts } = engine('/evil:review now')
+  await press($, 'review')
+  await press($, 'review')
   assert.deepEqual(sent(), [])
   assert.ok(toasts().some(t => t.includes('Enter')))
 })
