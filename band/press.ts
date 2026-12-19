@@ -22,6 +22,9 @@ export async function press($: Engine, step: Step): Promise<void> {
     const fill = fillFor(step, draft)
     const filled = fill === undefined ? { isFilled: true, text: draft } : await $.prompt.fill(fill)
     if (!filled.isFilled) return void $.ui.toast('could not reach the prompt box')
+    // /ship refuses a run whose origin is a plugin, so ship never arms: the person sends it from the box.
+    // Only a box led by /ship runs it: after a draft, Enter would send it all as a message.
+    if (step === 'ship') return void $.ui.toast(/^\s*\/ship(\s|$)/.test(filled.text) ? 'click the prompt box, then press Enter to send /ship' : '/ship runs only at the start of the prompt box: move it there, then press Enter')
     armed = { step, text: filled.text }
     return void $.ui.toast(`press ${step} again to send`)
   }
