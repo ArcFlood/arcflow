@@ -100,24 +100,13 @@ test('a command that fails to run puts the draft back and names it', async () =>
   assert.ok(toasts().some(t => t.includes('could not run /review')))
 })
 
-// /ship refuses a run whose origin is a plugin, so the band only fills the box and leaves the send to the person.
-test('ship never runs or sends from the band, and says to press Enter in the prompt box', async () => {
-  const { $, box, sent, toasts } = engine('')
+test('ship works like every other step: a second press runs /open-pr', async () => {
+  const { $, box, sent } = engine('')
   await press($, 'ship')
-  await press($, 'ship')
+  assert.equal(box.text, '/open-pr ')
   assert.deepEqual(sent(), [])
-  assert.equal(box.text, '/ship ')
-  assert.equal(toasts().length, 2)
-  assert.ok(toasts().every(t => t.includes('press Enter')))
-})
-
-test('ship with a message in the box sends nothing either', async () => {
-  const { $, box, sent, toasts } = engine('do this')
   await press($, 'ship')
-  await press($, 'ship')
-  assert.deepEqual(sent(), [])
-  assert.equal(box.text, 'do this /ship ')
-  assert.ok(toasts().every(t => t.includes('start of the prompt box')))
+  assert.deepEqual(sent(), [['run', { command: 'open-pr', args: '' }]])
 })
 
 test('a message the engine drops puts the draft back with a toast', async () => {

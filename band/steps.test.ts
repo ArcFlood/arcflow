@@ -19,13 +19,12 @@ test('every skill in the table starts its step', () => {
     'code-review-and-quality': 'review',
     'code-simplification': 'simplify',
     'shipping-and-launch': 'checklist',
-    'ship-local': 'ship',
   }
   for (const [name, step] of Object.entries(table)) assert.equal(run(skill(name)).current, step, name)
 })
 
 test('every command in the table starts its step, with or without slash and arguments', () => {
-  const table = { spec: 'spec', plan: 'plan', build: 'build', test: 'test', review: 'review', 'code-simplify': 'simplify', 'ship-checklist': 'checklist', ship: 'ship' }
+  const table = { spec: 'spec', plan: 'plan', build: 'build', test: 'test', review: 'review', 'code-simplify': 'simplify', 'ship-checklist': 'checklist', 'open-pr': 'ship' }
   for (const [name, step] of Object.entries(table)) {
     assert.equal(run(command(name)).current, step, name)
     assert.equal(run(command(`/${name} auto`)).current, step, `/${name} auto`)
@@ -87,11 +86,11 @@ test('reading a later step\'s command file still moves the band forward', () => 
 
 test('a file read never jumps past the next step', () => {
   const at = run(command('build'))
-  assert.deepEqual(apply(at, file('/Users/x/.claude/commands/ship.md')), at)
+  assert.deepEqual(apply(at, file('/Users/x/.claude/commands/open-pr.md')), at)
 })
 
 test('after a stray read is ignored, the next step\'s file still moves the band', () => {
-  const s = [file('/Users/x/.claude/commands/ship.md'), file('/Users/x/.claude/commands/test.md')].reduce(apply, run(command('build')))
+  const s = [file('/Users/x/.claude/commands/open-pr.md'), file('/Users/x/.claude/commands/test.md')].reduce(apply, run(command('build')))
   assert.equal(s.current, 'test')
 })
 
@@ -110,7 +109,7 @@ test('test-driven-development during build stays on build', () => {
 test('done is kept in lifecycle order', () => {
   // A hand-made state apply never produces: done out of order.
   const unordered = { current: 'review', done: ['review', 'spec'] } as State
-  assert.deepEqual(apply(unordered, command('ship')).done, ['spec', 'review', 'ship'])
+  assert.deepEqual(apply(unordered, command('open-pr')).done, ['spec', 'review', 'ship'])
   assert.equal(STEPS.length, 8)
 })
 
@@ -119,7 +118,7 @@ test('test-driven-development after build is no longer current starts test', () 
 })
 
 test('commandFor names the command that starts each step', () => {
-  assert.deepEqual(STEPS.map(commandFor), ['spec', 'plan', 'build', 'test', 'review', 'code-simplify', 'ship-checklist', 'ship'])
+  assert.deepEqual(STEPS.map(commandFor), ['spec', 'plan', 'build', 'test', 'review', 'code-simplify', 'ship-checklist', 'open-pr'])
   for (const step of STEPS) assert.equal(apply(EMPTY, command(`/${commandFor(step)} `)).current, step)
 })
 
@@ -141,7 +140,6 @@ test('a draft that ends in a path with the command\'s name still gets the comman
 })
 
 test('only the command as the draft\'s last word counts as a repeat press', () => {
-  assert.deepEqual(fillFor('ship', 'do /ship-checklist'), { text: ' /ship ', mode: 'append' })
   assert.deepEqual(fillFor('checklist', 'do /ship'), { text: ' /ship-checklist ', mode: 'append' })
   assert.deepEqual(fillFor('plan', '/plan more'), { text: ' /plan ', mode: 'append' })
   assert.equal(fillFor('plan', '/plan'), undefined)
@@ -216,20 +214,19 @@ test('a path that almost matches a skill or command file changes nothing', () =>
 })
 
 test('every command file and every skill file in the table starts its step', () => {
-  for (const step of STEPS.filter(s => s !== 'ship'))
+  for (const step of STEPS)
     assert.equal(run(file(`/Users/x/.claude/commands/${commandFor(step)}.md`)).current, step)
-  const skills = ['spec-driven-development', 'planning-and-task-breakdown', 'incremental-implementation', 'test-driven-development', 'code-review-and-quality', 'code-simplification', 'shipping-and-launch', 'ship-local']
+  const skills = ['spec-driven-development', 'planning-and-task-breakdown', 'incremental-implementation', 'test-driven-development', 'code-review-and-quality', 'code-simplification', 'shipping-and-launch']
   skills.forEach((name, i) => assert.equal(run(file(`/Users/x/.claude/skills/${name}/SKILL.md`)).current, STEPS[i], name))
 })
 
-test('the command.run filter is the eight lifecycle commands and the name /ship resolves to', () => {
-  assert.deepEqual(COMMAND_NAMES, ['spec', 'plan', 'build', 'test', 'review', 'code-simplify', 'ship-checklist', 'ship', 'ship-local'])
-  assert.equal(run(command('ship-local')).current, 'ship')
-  assert.equal(commandFor('ship'), 'ship')
+test('the command.run filter is the eight lifecycle commands, without the built-in /ship', () => {
+  assert.deepEqual(COMMAND_NAMES, ['spec', 'plan', 'build', 'test', 'review', 'code-simplify', 'ship-checklist', 'open-pr'])
+  for (const name of ['ship', 'ship-local']) assert.deepEqual(run(command(name)), EMPTY, name)
 })
 
 test('a skill name is never read as a command name, nor a command name as a skill', () => {
-  for (const name of ['spec', 'review', 'ship', 'code-simplify', '', ':', 'x:']) assert.deepEqual(run(skill(name)), EMPTY, name)
+  for (const name of ['spec', 'review', 'open-pr', 'code-simplify', '', ':', 'x:']) assert.deepEqual(run(skill(name)), EMPTY, name)
 })
 
 test('a step that fires twice leaves the state as it was', () => {
@@ -242,7 +239,7 @@ test('apply never changes the state it was given', () => {
   const before: State = { current: 'spec', done: ['spec'] }
   Object.freeze(before.done)
   apply(Object.freeze(before), command('plan'))
-  run(command('ship'))
+  run(command('open-pr'))
   assert.deepEqual(EMPTY, { done: [] })
 })
 
@@ -265,7 +262,7 @@ test('a slash prompt from the person is a command trigger', () => {
 
 test('a prompt that is not the person\'s, or not a slash prompt, is no trigger', () => {
   for (const origin of ['plugin', 'channel', 'peer', 'peer-send-message', 'task-notification', 'scheduled-trigger', 'projects-relay', 'coordinator', 'observer', 'unclassified'])
-    assert.equal(promptTrigger('/ship', origin), undefined, origin)
+    assert.equal(promptTrigger('/open-pr', origin), undefined, origin)
   assert.equal(promptTrigger('ship it', 'composer'), undefined)
   assert.equal(promptTrigger('', 'composer'), undefined)
 })

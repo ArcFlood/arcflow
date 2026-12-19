@@ -32,7 +32,7 @@ The dim look of steps that have not started does not change: that is state, not 
 ### Buttons
 
 - Each of the eight steps is a `Button` on the desktop band. It looks the same as the V1 box for its state (current, done, dim), with its stripe segments.
-- A press puts the step's command and a trailing space in the prompt box (`/spec `, `/plan `, `/build `, `/test `, `/review `, `/code-simplify `, `/ship-checklist `, `/ship `) with `$.prompt.fill`. The person presses Enter to run it. The band never submits a prompt on its own.
+- A press puts the step's command and a trailing space in the prompt box (`/spec `, `/plan `, `/build `, `/test `, `/review `, `/code-simplify `, `/ship-checklist `, `/open-pr `) with `$.prompt.fill`. The person presses Enter to run it. The band never submits a prompt on its own.
 - The prompt box already holds text: the press changes nothing and shows the toast `arcflow: clear the prompt box first`.
 - A press does not change the band's state. The step is marked current when the command runs, by the V1 triggers.
 - Each button's label for assistive technology is the step and its state: `spec, current`, `plan, done`, `build, not started`.

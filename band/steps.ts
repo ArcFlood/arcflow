@@ -17,7 +17,6 @@ const SKILLS = new Map<string, Step>([
   ['code-review-and-quality', 'review'],
   ['code-simplification', 'simplify'],
   ['shipping-and-launch', 'checklist'],
-  ['ship-local', 'ship'],
 ])
 
 const COMMANDS = new Map<string, Step>([
@@ -28,9 +27,8 @@ const COMMANDS = new Map<string, Step>([
   ['review', 'review'],
   ['code-simplify', 'simplify'],
   ['ship-checklist', 'checklist'],
-  ['ship', 'ship'],
-  // What the engine resolves `/ship` to before `command.run`.
-  ['ship-local', 'ship'],
+  // Not the built-in /ship: it refuses to commit or push in a session that loads this plugin.
+  ['open-pr', 'ship'],
 ])
 
 export const COMMAND_NAMES = [...COMMANDS.keys()]

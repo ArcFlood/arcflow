@@ -15,7 +15,7 @@ git add -A && git commit -m "Sync workflows" && git push
 
 ## For an AI setting arcflow up
 
-Every task that changes files goes through the arcflow lifecycle; questions and read-only requests do not. Load each step's skill, from `/spec` up to `/ship-checklist`. `/ship`, and any commit, push or merge, waits for the person to type it or ask. Small bug fixes are included; they start at `debugging-and-error-recovery`, not at `/spec`. Only the person can skip a step, by asking. A structured process is what ensures quality output, so doing the same work by hand does not count. The full rule, with its exceptions, is in `claude/CLAUDE.md`; a restore copies it to `~/.claude/CLAUDE.md`, after the person confirms.
+Every task that changes files goes through the arcflow lifecycle; questions and read-only requests do not. Load each step's skill, from `/spec` up to `/ship-checklist`. `/open-pr`, and any commit, push or merge, waits for the person to type it or ask. Small bug fixes are included; they start at `debugging-and-error-recovery`, not at `/spec`. Any other small change starts at `/build`, unless it is a new feature or touches schemas, APIs, data flow or permissions. Beyond that, only the person can skip a step, by asking. A structured process is what ensures quality output, so doing the same work by hand does not count. The full rule, with its exceptions, is in `claude/CLAUDE.md`; a restore copies it to `~/.claude/CLAUDE.md`, after the person confirms.
 
 ## Restore on a new machine
 
@@ -25,7 +25,7 @@ Copy the contents of `claude/` into `~/.claude/`, then reinstall the plugins lis
 
 A strip above the prompt in the Claude desktop app that shows which step of the lifecycle the session is on: `spec → plan → build → test → review → simplify → checklist → ship`. Each step has its own color. The current step is filled with it, earlier steps that have started carry a check mark, the rest are dim. Going back to a step (a skill load or a command, not a file read) unchecks the ones after it. Reading a step's file moves the band only to the next step. The `ARCFLOW` title and the stripes above and below the steps cycle through the step colors for as long as the band shows; reduced motion keeps them still. In a terminal it draws as plain text.
 
-Each step is a button. The first press puts the step's command (`/plan `) in the prompt box, after any text already there, and a toast says to press it again. A second press of the same step, with the box unchanged, sends it: a box that starts with that step's own command runs it, anything else goes as your message. After a click the button keeps the keyboard, so Enter is that second press. A step never runs any other command (`/clear`, another step's, another plugin's): for those, press Enter in the prompt box. A message sent this way does not expand `@file` mentions or pasted images, so press Enter in the prompt box for those too. If a send fails, the draft goes back in the box. Ship is the exception: `/ship` refuses a run a plugin starts, so its button only puts `/ship ` in the box, and you send it by clicking the prompt box and pressing Enter.
+Each step is a button. The first press puts the step's command (`/plan `) in the prompt box, after any text already there, and a toast says to press it again. A second press of the same step, with the box unchanged, sends it: a box that starts with that step's own command runs it, anything else goes as your message. After a click the button keeps the keyboard, so Enter is that second press. A step never runs any other command (`/clear`, another step's, another plugin's): for those, press Enter in the prompt box. A message sent this way does not expand `@file` mentions or pasted images, so press Enter in the prompt box for those too. If a send fails, the draft goes back in the box. The ship button's command is `/open-pr`, which commits the work, pushes it and opens a pull request. It replaces the built-in `/ship`, which only reviews while this plugin is loaded.
 
 A step starts when its skill loads, its command runs, or its skill or command file is read. The table is in `band/steps.ts`.
 
@@ -70,7 +70,7 @@ Third-party plugins are referenced, not copied:
 | caveman | https://github.com/JuliusBrussee/caveman | `v4.1.0` (submodule at `plugins/caveman`) | Apache-2.0 |
 | ponytail | https://github.com/DietrichGebert/ponytail | see `claude/plugins/installed_plugins.json` | MIT |
 
-`claude/skills/`, `claude/agents/`, `claude/commands/` and `claude/hooks/agent-skills/` derive from https://github.com/addyosmani/agent-skills (MIT).
+`claude/skills/`, `claude/agents/`, `claude/commands/` and `claude/hooks/agent-skills/` derive from https://github.com/addyosmani/agent-skills (MIT), except `claude/skills/design-rules/`, which holds my own UI rules.
 
 Clone with the submodule:
 
