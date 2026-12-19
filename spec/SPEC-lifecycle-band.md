@@ -33,7 +33,7 @@ A step becomes current when any of its triggers fires in the session:
 | review | `code-review-and-quality` | `/review` | `commands/review.md` |
 | simplify | `code-simplification` | `/code-simplify` | `commands/code-simplify.md` |
 | checklist | `shipping-and-launch` | `/ship-checklist` | `commands/ship-checklist.md` |
-| ship | `ship-local` | `/ship` | — |
+| ship | — | `/open-pr` | `commands/open-pr.md` |
 
 "Skill loaded" covers both the Skill tool and a Read of that skill's `SKILL.md`, because the global `CLAUDE.md` tells Claude to read and follow these files directly.
 
@@ -65,7 +65,7 @@ In a terminal, where there is no SVG, the band falls back to plain text in the a
 
 On the desktop app each step is a button.
 
-- A press puts the step's command and a trailing space in the prompt box (`/spec `, `/plan `, `/build `, `/test `, `/review `, `/code-simplify `, `/ship-checklist `, `/ship `). The person presses Enter to run it. The band never submits a prompt.
+- A press puts the step's command and a trailing space in the prompt box (`/spec `, `/plan `, `/build `, `/test `, `/review `, `/code-simplify `, `/ship-checklist `, `/open-pr `). The person presses Enter to run it. The band never submits a prompt.
 - The prompt box already holds text: the press changes nothing and shows the toast `arcflow: clear the prompt box first`.
 - A press does not change the band's state. The step is marked when its command runs.
 

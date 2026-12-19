@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Spec delta: personal rules</title>
+<h1>Spec delta: personal rules</h1>
+<p>Status: approved in chat, 2026-12-19. Written by an agent. Extends <code>spec/SPEC-arcflow-first.md</code>.</p>
+<h2>Objective</h2>
+<p>Put the person's working rules in <code>CLAUDE.md</code> so every session follows them, without contradicting arcflow. Put the design rules in a skill, because they are long and only matter for UI work.</p>
+<h2>Decisions</h2>
+<table>
+<tr><th>Conflict</th><th>Resolution</th></tr>
+<tr><td>Four-part response format against the concise styles</td><td>Keep ANSWER and NEXT. Drop SUMMARY. Give ACTIONS only on request.</td></tr>
+<tr><td>A PRD before any code against direct small tweaks</td><td>Require a PRD only for new features, schemas, APIs, data flow and permissions. Other small changes start at <code>/build</code>.</td></tr>
+<tr><td>PR text in caveman style against HTML</td><td>Short HTML bullets in plain prose.</td></tr>
+<tr><td>Questions until the PRD is specific against advancing without stops</td><td>Ask questions during <code>/spec</code>, then advance.</td></tr>
+<tr><td>Bug fixes that touch risky areas</td><td>Never need a PRD.</td></tr>
+<tr><td>HTML docs against the Markdown files <code>/build</code> reads</td><td>Specs may be Markdown. Plans are <code>tasks/plan.html</code>; <code>/build</code> still finds an older <code>tasks/plan.md</code>.</td></tr>
+<tr><td>Permanent rules added without asking</td><td>Need the person's approval first.</td></tr>
+<tr><td>No comments that justify a workaround against ponytail's <code>shortcut:</code> comments</td><td>Keep <code>shortcut:</code> comments.</td></tr>
+<tr><td>The built-in <code>/ship</code> only reviews while the arcflow plugin is loaded</td><td><code>/open-pr</code> replaces it as the ship step: it commits, pushes and opens a pull request, and never merges.</td></tr>
+</table>
+<h2>Tasks and success criteria</h2>
+<ol>
+<li>The rules and the four resolutions are in <code>claude/CLAUDE.md</code>, and the existing arcflow rule still passes its tests.</li>
+<li>The design rules are in <code>claude/skills/design-rules/SKILL.md</code>, and <code>CLAUDE.md</code> points to that skill for UI work.</li>
+<li>The README states the same starting points as <code>CLAUDE.md</code>.</li>
+<li>The live files in <code>~/.claude</code> match the backup, and <code>node --test "band/*.test.ts"</code> passes.</li>
+</ol>
+<h2>Out of scope</h2>
+<p>Enforcing these rules with hooks or lint. They are prose because they guide judgement across every project, which no single project's checks can cover.</p>
+</html>

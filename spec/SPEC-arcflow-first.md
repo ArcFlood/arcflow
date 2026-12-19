@@ -59,7 +59,7 @@ The change is text only, so tests check the text, not behaviour:
 - `README.md` has a section, above Restore, telling an AI setting arcflow up that every task goes through the lifecycle unless the person says to skip, and why.
 - `claude/CLAUDE.md` and `~/.claude/CLAUDE.md` are identical and both state the rule, its reason, that only the person can skip a step, and that bug fixes are included.
 - The existing "Advance on your own" and "Stop only where the user is needed" rules are unchanged, except that the old skip sentence moves out of "Advance on your own" into the new rule.
-- `/ship`, commit, push and merge still wait for the person.
+- `/open-pr`, commit, push and merge still wait for the person.
 - The rule covers every task that changes files; questions and read-only requests do not start the lifecycle (decided 2026-12-14).
 - `band/rule.test.ts` fails if the rule leaves `README.md` or `claude/CLAUDE.md`.
 - In a new session, a small bug-fix request loads `debugging-and-error-recovery` before any edit, with no reminder from the person.
