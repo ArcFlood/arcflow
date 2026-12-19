@@ -8,7 +8,7 @@ Show where the current session is in the arcflow lifecycle, at a glance, in the 
 
 A band (the strip above the prompt box, like ponytail's) lists the eight steps in order and marks the current one:
 
-`spec → plan → build → test → review → simplify → checklist → ship`
+`spec → plan → build → test → review → simplify → checklist → open pr`
 
 User: the repo owner, working in the Claude desktop app with the global `~/.claude` workflow that arcflow backs up.
 
@@ -33,7 +33,7 @@ A step becomes current when any of its triggers fires in the session:
 | review | `code-review-and-quality` | `/review` | `commands/review.md` |
 | simplify | `code-simplification` | `/code-simplify` | `commands/code-simplify.md` |
 | checklist | `shipping-and-launch` | `/ship-checklist` | `commands/ship-checklist.md` |
-| ship | — | `/open-pr` | `commands/open-pr.md` |
+| open pr | — | `/open-pr` | `commands/open-pr.md` |
 
 "Skill loaded" covers both the Skill tool and a Read of that skill's `SKILL.md`, because the global `CLAUDE.md` tells Claude to read and follow these files directly.
 
@@ -50,13 +50,13 @@ A step becomes current when any of its triggers fires in the session:
 
 ## Look
 
-On the desktop app the band draws as a centered row of nine SVG slices in the style of `x-ray-dev-tool`'s panel: one for the title, one per step. Each slice is navy (`#001`), full height, with a stripe along its top and bottom edges.
+On the desktop app the band draws as a centered row of nine SVG slices in the style of `x-ray-dev-tool`'s panel: one for the title, one per step. Slices are full height and have no background, so the band matches the app's.
 
-- Each step has one color, in order (`#f22 #f80 #fe0 #8f0 #0f8 #0ef #08f #c4f`). Its slice's stripes have that color and are exactly as wide as its box. The slices touch, so the stripes have no breaks.
-- `ARCFLOW` at the left, under gray stripes. Its letters are drawn in the step colors and cycle through all eight, the colors moving left to right, one cycle every 4 seconds. With the system's reduce-motion preference on, the letters are still.
+- Each step has one color, in order (`#f22 #f80 #fe0 #8f0 #0f8 #0ef #08f #c4f`). The slices touch, so the row reads as one strip.
+- `ARCFLOW` at the left. Its letters are drawn in the step colors and cycle through all eight, the colors moving left to right, one cycle every 4 seconds. With the system's reduce-motion preference on, the letters are still.
 - Step names in bold monospace capitals (`Menlo, Consolas, monospace`), each in a hard-edged box.
 - Current step: filled with its color, dark text. Done: navy fill, outline in its color, check mark. Not started or skipped: faint outline in its color, dim text.
-- The colors are fixed: the panel stays navy in light mode, as X-ray's does.
+- The colors are fixed: the step boxes stay navy in light mode, and the app's background shows around them.
 - The title's `alt` text names the current step and the done steps. Each step's label names the step and its state (`spec, current`, `plan, done`, `build, not started`).
 
 In a terminal, where there is no SVG, the band falls back to plain text in the app's theme colors: current step bold with a `›` mark, done steps with a check mark, the rest dimmed. No buttons, no animation.
@@ -99,7 +99,7 @@ spec/                        → this spec
 Match ponytail's band: small pure functions in one file, the engine-facing code in `register.tsx`, every handler ending in `.catch(($, e, next) => next(e))` so a band error never blocks a turn.
 
 ```ts
-export const STEPS = ['spec', 'plan', 'build', 'test', 'review', 'simplify', 'checklist', 'ship'] as const
+export const STEPS = ['spec', 'plan', 'build', 'test', 'review', 'simplify', 'checklist', 'open pr'] as const
 export type Step = (typeof STEPS)[number]
 
 // The step a skill name starts, or undefined when it is not a lifecycle skill.
@@ -108,7 +108,7 @@ export function stepForSkill(name: string): Step | undefined
 
 ## Testing Strategy
 
-- Unit tests on `svg.ts`: the current step, done steps and dim steps each get their style, each slice's stripes span it, the title animates and stops under reduce motion, and the `alt` text matches the state.
+- Unit tests on `svg.ts`: the current step, done steps and dim steps each get their style, the title animates and stops under reduce motion, and the `alt` text matches the state.
 - Unit tests on `steps.ts`: every trigger in the table maps to its step, plugin-prefixed skill names (`x:x`) map the same as plain ones, unrelated skills and files map to nothing, and each rule under Behavior holds.
 - `register.tsx` is verified by hand in the desktop app: install the plugin, run each step, watch the band.
 

@@ -4,7 +4,7 @@ Status: approved (2026-12-14). Open questions: band-plugin system-prompt rule st
 
 ## Objective
 
-Any AI that sets arcflow up, or works on a machine where it is set up, must know that every task goes through the arcflow lifecycle (`spec → plan → build → test → review → simplify → checklist → ship`) by loading each step's skill. It skips a step only when the person asks it to.
+Any AI that sets arcflow up, or works on a machine where it is set up, must know that every task goes through the arcflow lifecycle (`spec → plan → build → test → review → simplify → checklist → open pr`) by loading each step's skill. It skips a step only when the person asks it to.
 
 Why: a structured process is what makes the output good. Doing "the same work" by hand skips the parts that catch problems: a test seen failing before the fix, a review, an accessibility and security pass. It also leaves the band dark, so the person cannot see where the work stands.
 
