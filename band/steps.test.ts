@@ -24,7 +24,7 @@ test('every skill in the table starts its step', () => {
 })
 
 test('every command in the table starts its step, with or without slash and arguments', () => {
-  const table = { spec: 'spec', plan: 'plan', build: 'build', test: 'test', review: 'review', 'code-simplify': 'simplify', 'ship-checklist': 'checklist', 'open-pr': 'ship' }
+  const table = { spec: 'spec', plan: 'plan', build: 'build', test: 'test', review: 'review', 'code-simplify': 'simplify', 'ship-checklist': 'checklist', 'open-pr': 'open pr' }
   for (const [name, step] of Object.entries(table)) {
     assert.equal(run(command(name)).current, step, name)
     assert.equal(run(command(`/${name} auto`)).current, step, `/${name} auto`)
@@ -109,7 +109,7 @@ test('test-driven-development during build stays on build', () => {
 test('done is kept in lifecycle order', () => {
   // A hand-made state apply never produces: done out of order.
   const unordered = { current: 'review', done: ['review', 'spec'] } as State
-  assert.deepEqual(apply(unordered, command('open-pr')).done, ['spec', 'review', 'ship'])
+  assert.deepEqual(apply(unordered, command('open-pr')).done, ['spec', 'review', 'open pr'])
   assert.equal(STEPS.length, 8)
 })
 
@@ -248,9 +248,9 @@ test('stored state with unknown or repeated steps is cleaned by the next step', 
   assert.deepEqual(apply(stale, command('plan')), { current: 'plan', done: ['spec', 'plan'] })
 })
 
-test('a full run in order ends with ship current and all eight done', () => {
+test('a full run in order ends with open pr current and all eight done', () => {
   const s = STEPS.reduce((state, step) => apply(state, command(commandFor(step))), EMPTY)
-  assert.equal(s.current, 'ship')
+  assert.equal(s.current, 'open pr')
   assert.deepEqual(s.done, [...STEPS])
   assert.deepEqual(STEPS.map(step => kindOf(s, step)), [...Array(7).fill('done'), 'current'])
 })

@@ -1,6 +1,6 @@
 // The arcflow lifecycle and which skill, command or file starts each step. Pure: no engine calls.
 
-export const STEPS = ['spec', 'plan', 'build', 'test', 'review', 'simplify', 'checklist', 'ship'] as const
+export const STEPS = ['spec', 'plan', 'build', 'test', 'review', 'simplify', 'checklist', 'open pr'] as const
 export type Step = (typeof STEPS)[number]
 
 // `done` holds the current step and every earlier step that has started, in lifecycle order.
@@ -28,7 +28,7 @@ const COMMANDS = new Map<string, Step>([
   ['code-simplify', 'simplify'],
   ['ship-checklist', 'checklist'],
   // Not the built-in /ship: it refuses to commit or push in a session that loads this plugin.
-  ['open-pr', 'ship'],
+  ['open-pr', 'open pr'],
 ])
 
 export const COMMAND_NAMES = [...COMMANDS.keys()]

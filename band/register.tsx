@@ -6,7 +6,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import { press } from './press.ts'
 import { COMMAND_NAMES, EMPTY, STEPS, apply, promptTrigger, toolTrigger } from './steps.ts'
 import type { State, Trigger } from './steps.ts'
-import { STRIP, TITLE_SIZE, kindOf, labelFor, stepSvg, stripSvg, titleSvg } from './svg.ts'
+import { TITLE_SIZE, kindOf, labelFor, stepSvg, titleSvg } from './svg.ts'
 
 const band = atom({ plugin: 'arcflow', key: 'band' } as const, EMPTY)
 const load = async ($: EngineInterface): Promise<State> => ({ ...EMPTY, ...(await read($, band)) })
@@ -50,15 +50,10 @@ export const register: Register = on => {
     if (e.surface === 'desktop') {
       const { Box, Button, Svg } = $.ui.resolve(e)
       const { source, alt } = titleSvg(state)
-      // The stripes above and below the row: decorative, so no alt. Interactive, so they animate; sized, so
-      // the frame an interactive Svg is drawn in takes the strip's height and no more.
-      const strip = <Svg source={stripSvg()} alt="" width={STRIP.width} height={STRIP.height} isInteractive />
       return (
         // gap 0: a row of Buttons with no gap set gets the app's default space between them.
-        // No background on the rows: they stretch past the last step, where there are no stripes.
-        <Box flexDirection="column" gap={0} alignItems="center">
-          {strip}
-          <Box flexDirection="row" gap={0} justifyContent="center">
+        // Centered: in a narrow window the app shrinks the steps but not the title.
+        <Box flexDirection="row" gap={0} alignItems="center" justifyContent="center">
           {/* isInteractive: the desktop app plays an SVG's animation only then. */}
           <Svg source={source} alt={alt} width={TITLE_SIZE.width} height={TITLE_SIZE.height} isInteractive />
           {STEPS.map(step => {
@@ -71,8 +66,6 @@ export const register: Register = on => {
               </Button>
             )
           })}
-          </Box>
-          {strip}
         </Box>
       )
     }

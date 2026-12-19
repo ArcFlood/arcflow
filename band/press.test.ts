@@ -100,12 +100,12 @@ test('a command that fails to run puts the draft back and names it', async () =>
   assert.ok(toasts().some(t => t.includes('could not run /review')))
 })
 
-test('ship works like every other step: a second press runs /open-pr', async () => {
+test('open pr works like every other step: a second press runs /open-pr', async () => {
   const { $, box, sent } = engine('')
-  await press($, 'ship')
+  await press($, 'open pr')
   assert.equal(box.text, '/open-pr ')
   assert.deepEqual(sent(), [])
-  await press($, 'ship')
+  await press($, 'open pr')
   assert.deepEqual(sent(), [['run', { command: 'open-pr', args: '' }]])
 })
 

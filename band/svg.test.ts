@@ -2,12 +2,11 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { EMPTY, STEPS, apply } from './steps.ts'
-import { STRIP, kindOf, labelFor, stepSvg, stripSvg, titleSvg } from './svg.ts'
+import { kindOf, labelFor, stepSvg, titleSvg } from './svg.ts'
 
 const COLORS = ['#ff2222', '#ff8800', '#ffee00', '#88ff00', '#00ff88', '#00eeff', '#0088ff', '#cc44ff']
 const num = (text: string, name: string) => Number(new RegExp(` ${name}="([\\d.]+)"`).exec(text)?.[1])
 const sliceWidth = (source: string) => Number(/viewBox="0 0 ([\d.]+) 36"/.exec(source)?.[1])
-const stripes = (source: string) => source.match(/<rect data-stripe="\w+"[^>]*>/g) ?? []
 const box = (source: string) => /<g data-step[^>]*>(.*?)<\/g>/.exec(source)?.[1] ?? ''
 
 test('kindOf: no step started, all eight dim', () => {
@@ -47,13 +46,13 @@ test('a dim step has a faint outline in its color', () => {
   assert.match(box(source), />BUILD</)
 })
 
-test('every step slice is one still svg on navy with no stripes of its own', () => {
+test('every step slice is one still svg with no background of its own', () => {
   STEPS.forEach(step => {
     const source = stepSvg(step, 'dim')
     assert.match(source, /^<svg [^>]*viewBox="0 0 [\d.]+ 36"[^>]*>.*<\/svg>$/, step)
-    assert.match(source, /fill="#000011"/, step)
+    // The app's own background shows around the box, in any theme.
+    assert.equal(source.match(/<rect/g)?.length, 1, step)
     const width = sliceWidth(source)
-    assert.equal(stripes(source).length, 0, step)
     // A Button in the app holds only a still image.
     assert.doesNotMatch(source, /animation|<style/, step)
     // The box outline is 2 wide, centered on its edge: it reaches the slice's edges exactly.
@@ -67,32 +66,10 @@ test('a slice is the same width in every state, so the row never shifts', () => 
   assert.equal(sliceWidth(stepSvg('spec', 'current')), sliceWidth(stepSvg('spec', 'dim')))
 })
 
-test('the title slice is navy with no stripes of its own', () => {
+test('the title slice has no background of its own', () => {
   const { source } = titleSvg(EMPTY)
   assert.match(source, /^<svg [^>]*viewBox="0 0 [\d.]+ 36"[^>]*>.*<\/svg>$/)
-  assert.match(source, /fill="#000011"/)
-  assert.equal(stripes(source).length, 0)
-})
-
-test('the strip has a gray segment over the title, then each step in its color over its slice', () => {
-  const strip = stripSvg()
-  const slices = [titleSvg(EMPTY).source, ...STEPS.map(step => stepSvg(step, 'dim'))]
-  assert.match(strip, /^<svg [^>]*viewBox="0 0 [\d.]+ 4"[^>]*>.*<\/svg>$/)
-  const segments = stripes(strip)
-  assert.deepEqual(segments.map(r => /data-stripe="(\w+)"/.exec(r)?.[1]), ['title', ...STEPS])
-  assert.deepEqual(segments.map(r => /fill="(#\w+)"/.exec(r)?.[1]), ['#8a8aa0', ...COLORS])
-  let x = 0
-  segments.forEach((r, i) => {
-    assert.equal(num(r, 'x'), Number(x.toFixed(1)), String(i))
-    assert.equal(num(r, 'y'), 0)
-    assert.equal(num(r, 'height'), 4)
-    assert.equal(num(r, 'width'), sliceWidth(slices[i]!), String(i))
-    x += sliceWidth(slices[i]!)
-  })
-  assert.equal(Number(/viewBox="0 0 ([\d.]+) 4"/.exec(strip)?.[1]), Number(x.toFixed(1)))
-  // The size register.tsx gives the strip's frame is the strip's own.
-  assert.equal(STRIP.width.toFixed(1), x.toFixed(1))
-  assert.equal(STRIP.height, 4)
+  assert.doesNotMatch(source, /<rect/)
 })
 
 test('the title letters start on the first seven step colors, and the colors move left to right', () => {
@@ -134,23 +111,15 @@ test('current has dark text on its color, done white text on navy, dim dim text 
 })
 
 test('the title alt lists several done steps in lifecycle order and leaves the current one out', () => {
-  assert.equal(titleSvg({ current: 'plan', done: ['spec', 'plan', 'review', 'ship'] }).alt, 'arcflow: current step plan; done spec, review, ship')
+  assert.equal(titleSvg({ current: 'plan', done: ['spec', 'plan', 'review', 'open pr'] }).alt, 'arcflow: current step plan; done spec, review, open pr')
+})
+
+test('the last step reads OPEN PR', () => {
+  assert.match(box(stepSvg('open pr', 'dim')), />OPEN PR</)
 })
 
 test('a step button is named by its step and state', () => {
   assert.equal(labelFor('spec', 'current'), 'spec, current')
   assert.equal(labelFor('plan', 'done'), 'plan, done')
   assert.equal(labelFor('build', 'dim'), 'build, not started')
-})
-
-test('the step segments of the strip loop the rainbow left to right from their own colors; the title segment stays gray', () => {
-  const strip = stripSvg()
-  assert.match(strip, /rect\[style\]\{animation:arc 6.4s linear infinite reverse\}/)
-  assert.match(strip, /@media \(prefers-reduced-motion:reduce\)\{rect\[style\]\{animation:none\}\}/)
-  const segments = stripes(strip)
-  assert.doesNotMatch(segments[0]!, /style=/)
-  assert.deepEqual(
-    segments.slice(1).map(r => Number(/animation-delay:(-?[\d.]+)s/.exec(r)?.[1])),
-    STEPS.map((_, i) => +(-((8 - i) % 8) * 0.8).toFixed(2) || 0),
-  )
 })

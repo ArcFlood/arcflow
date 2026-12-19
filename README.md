@@ -1,6 +1,6 @@
 # arcflow
 
-![The arcflow lifecycle band: an ARCFLOW title, then eight step buttons from spec to ship. Spec and plan are done, build is current, the rest are not started.](band/banner.svg)
+![The arcflow lifecycle band: an ARCFLOW title, then eight step buttons from spec to open pr. Spec and plan are done, build is current, the rest are not started.](band/banner.svg)
 
 Backup of my global Claude Code workflows from `~/.claude`.
 
@@ -23,9 +23,9 @@ Copy the contents of `claude/` into `~/.claude/`, then reinstall the plugins lis
 
 ## Lifecycle band
 
-A strip above the prompt in the Claude desktop app that shows which step of the lifecycle the session is on: `spec → plan → build → test → review → simplify → checklist → ship`. Each step has its own color. The current step is filled with it, earlier steps that have started carry a check mark, the rest are dim. Going back to a step (a skill load or a command, not a file read) unchecks the ones after it. Reading a step's file moves the band only to the next step. The `ARCFLOW` title and the stripes above and below the steps cycle through the step colors for as long as the band shows; reduced motion keeps them still. In a terminal it draws as plain text.
+A strip above the prompt in the Claude desktop app that shows which step of the lifecycle the session is on: `spec → plan → build → test → review → simplify → checklist → open pr`. Each step has its own color. The current step is filled with it, earlier steps that have started carry a check mark, the rest are dim. Going back to a step (a skill load or a command, not a file read) unchecks the ones after it. Reading a step's file moves the band only to the next step. The `ARCFLOW` title cycles through the step colors for as long as the band shows; reduced motion keeps it still. In a terminal it draws as plain text.
 
-Each step is a button. The first press puts the step's command (`/plan `) in the prompt box, after any text already there, and a toast says to press it again. A second press of the same step, with the box unchanged, sends it: a box that starts with that step's own command runs it, anything else goes as your message. After a click the button keeps the keyboard, so Enter is that second press. A step never runs any other command (`/clear`, another step's, another plugin's): for those, press Enter in the prompt box. A message sent this way does not expand `@file` mentions or pasted images, so press Enter in the prompt box for those too. If a send fails, the draft goes back in the box. The ship button's command is `/open-pr`, which commits the work, pushes it and opens a pull request. It replaces the built-in `/ship`, which only reviews while this plugin is loaded.
+Each step is a button. The first press puts the step's command (`/plan `) in the prompt box, after any text already there, and a toast says to press it again. A second press of the same step, with the box unchanged, sends it: a box that starts with that step's own command runs it, anything else goes as your message. After a click the button keeps the keyboard, so Enter is that second press. A step never runs any other command (`/clear`, another step's, another plugin's): for those, press Enter in the prompt box. A message sent this way does not expand `@file` mentions or pasted images, so press Enter in the prompt box for those too. If a send fails, the draft goes back in the box. The open pr button's command is `/open-pr`, which commits the work, pushes it and opens a pull request. It replaces the built-in `/ship`, which only reviews while this plugin is loaded.
 
 A step starts when its skill loads, its command runs, or its skill or command file is read. The table is in `band/steps.ts`.
 
