@@ -163,6 +163,27 @@ The task list target is where tasks and checkpoints are recorded. It is defined 
 
 When using an external tracker, note it in `tasks/plan.html` (e.g. "Tasks tracked in Linear project FOO") so downstream steps and future sessions know where to look, and keep the plan document's Task List section as an ordered index of tracker item IDs or links rather than a duplicate checklist.
 
+## Show the Plan
+
+`tasks/plan.html` is a page to look at, not a text document saved as HTML. Open with the most useful visual, and include every kind below that fits the work:
+
+| The plan involves | Show |
+|---|---|
+| A screen or UI change | A mockup in the product's real colors, layout and names. Make its main states clickable. Show before and after when changing an existing screen. |
+| Components, services or data flow | A diagram of the parts and what passes between them |
+| States or a multi-step process | A state chart or flow the reader can step through |
+| Task order and dependencies | A dependency graph or timeline with the checkpoints marked |
+| Numbers, such as sizes, timings or costs | A chart of real, sourced values. Never invent data to fill one. |
+| Options to choose between | The options side by side, switchable when they are visual |
+| Movement, timing or a sequence | An animation the reader can replay |
+
+- Every plan has at least one visual. A plan with several tasks can always show its task order.
+- Each visual must explain something. Leave out decoration, and kinds that do not fit the work.
+- Keep the page self-contained: inline CSS, SVG and JavaScript, with no outside requests.
+- Label mockups and sample data as such, so nobody takes them for the finished work.
+- Make interactions work by keyboard, respect `prefers-reduced-motion`, and keep the page readable in narrow and wide windows.
+- Open the page in a browser before presenting it. Try every interaction, look at it narrow and wide, and check the console for errors.
+
 ## Plan Document Template
 
 Write these sections as HTML headings, lists and tables. The outline is Markdown only for brevity.
@@ -171,6 +192,9 @@ Write these sections as HTML headings, lists and tables. The outline is Markdown
 # Implementation Plan: [Feature/Project Name]
 
 Source spec: [path to the spec this plan was generated from, e.g. SPEC.md or SPEC-<change>.md; omit if no spec]
+
+## What You Will See
+[The main visual: mockup, diagram or flow. See "Show the Plan". Put other visuals beside the section they explain.]
 
 ## Overview
 [One paragraph summary of what we're building]
@@ -239,6 +263,7 @@ When multiple agents or sessions are available:
 - Writing `tasks/todo.md` when the project has designated an external tracker (or scattering tasks across both)
 - Tasks that say "implement the feature" without acceptance criteria
 - No verification steps in the plan
+- A `tasks/plan.html` that is only headings, text and tables
 - All tasks are XL-sized
 - No checkpoints between tasks
 - Dependency order isn't considered
@@ -254,6 +279,7 @@ Before starting implementation, confirm:
 - [ ] No pre-existing incomplete plan was overwritten without explicit user confirmation
 - [ ] No task touches more than ~5 files
 - [ ] Checkpoints exist between major phases
+- [ ] `tasks/plan.html` shows the relevant visuals and interactions, and was checked in a browser
 - [ ] The human has reviewed and approved the plan
 
 ## See Also
