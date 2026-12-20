@@ -33,7 +33,7 @@ This is the recommended default. Teams using gitflow or long-lived branches can 
 
 ### 1. Commit Early, Commit Often
 
-Each successful increment gets its own commit. Don't accumulate large uncommitted changes.
+Once the person has approved commits (they asked, or approved a `/build auto` plan), each successful increment gets its own commit. Don't accumulate large uncommitted changes.
 
 ```
 Work pattern:

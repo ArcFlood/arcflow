@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
 
 // The arcflow-first rule (spec/SPEC-arcflow-first.md). Repo files only, never ~/.claude: a sync that copies a
@@ -85,4 +85,38 @@ test('/open-pr replaces the built-in /ship and keeps its guards', () => {
   for (const guard of [/never merge/i, /never force-push/i, /never commit secrets/i, /tests fail[^\n]*stop/i]) assert.match(command, guard)
   for (const path of ['README.md', 'claude/CLAUDE.md']) assert.ok(read(path).includes('`/open-pr`'), path)
   assert.match(read('claude/CLAUDE.md'), /`\/open-pr`, and any commit, push or merge, waits for the person/)
+})
+
+test('only an approved /build auto plan commits without the person asking', () => {
+  assert.match(read('claude/CLAUDE.md'), /approving a `\/build auto` plan approves its commits: one for the plan and one per task/i)
+  const [single, auto] = read('claude/commands/build.md').split('## Autonomous')
+  assert.doesNotMatch(single!, /^\d+\. Commit/m)
+  assert.match(auto!, /one commit per task/)
+  assert.match(auto!, /commit in place of step 7/)
+  assert.match(read('claude/skills/spec-driven-development/SKILL.md'), /Keep the spec in version control[^\n]*once the person approves commits/)
+  assert.match(read('claude/skills/performance-optimization/SKILL.md'), /\*\*Keep\.\*\* Once commits are approved/)
+  assert.match(read('claude/skills/incremental-implementation/SKILL.md'), /\*\*Commit\*\*[^\n]*only when the person/)
+  assert.match(read('claude/skills/git-workflow-and-versioning/SKILL.md'), /Once the person has approved commits[^\n]*each successful increment gets its own commit/)
+  assert.match(read('claude/skills/code-simplification/SKILL.md'), /If tests pass → continue/)
+})
+
+test('claude/CLAUDE.md starts the test step from its command file, which moves the band off build', () => {
+  assert.match(read('claude/CLAUDE.md'), /start the test step by reading `~\/\.claude\/commands\/test\.md`/i)
+})
+
+test('every file a command or an agent points to is in the backup', () => {
+  for (const dir of ['commands', 'agents']) {
+    for (const name of readdirSync(new URL(`../claude/${dir}/`, import.meta.url))) {
+      const text = read(`claude/${dir}/${name}`)
+      assert.doesNotMatch(text, /`references\//, `${dir}/${name}: write the full ~/.claude/skills/... path`)
+      for (const [, path] of text.matchAll(/`~\/\.claude\/([\w./-]+\.md)`/g))
+        assert.ok(existsSync(new URL(`../claude/${path}`, import.meta.url)), `${dir}/${name}: ${path}`)
+      for (const [, path] of text.matchAll(/\]\((?!https?:|#)([^)#]+)/g))
+        assert.ok(existsSync(new URL(path!, new URL(`../claude/${dir}/${name}`, import.meta.url))), `${dir}/${name}: ${path}`)
+    }
+  }
+})
+
+test('the restore steps install caveman, which the plugin list does not hold', () => {
+  assert.match(read('README.md').split('## Restore on a new machine')[1]!, /claude plugin install caveman@caveman/)
 })

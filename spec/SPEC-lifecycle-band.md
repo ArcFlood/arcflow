@@ -53,7 +53,7 @@ A step becomes current when any of its triggers fires in the session:
 On the desktop app the band draws as a centered row of nine SVG slices in the style of `x-ray-dev-tool`'s panel: one for the title, one per step. Slices are full height and have no background, so the band matches the app's.
 
 - Each step has one color, in order (`#f22 #f80 #fe0 #8f0 #0f8 #0ef #08f #c4f`). The slices touch, so the row reads as one strip.
-- `ARCFLOW` at the left. Its letters are drawn in the step colors and cycle through all eight, the colors moving left to right, one cycle every 4 seconds. With the system's reduce-motion preference on, the letters are still.
+- `ARCFLOW` at the left. Its letters are drawn in the step colors and cycle through all eight, the colors moving left to right, one cycle every 6.4 seconds. With the system's reduce-motion preference on, the letters are still.
 - Step names in bold monospace capitals (`Menlo, Consolas, monospace`), each in a hard-edged box.
 - Current step: filled with its color, dark text. Done: navy fill, outline in its color, check mark. Not started or skipped: faint outline in its color, dim text.
 - The colors are fixed: the step boxes stay navy in light mode, and the app's background shows around them.
@@ -65,8 +65,8 @@ In a terminal, where there is no SVG, the band falls back to plain text in the a
 
 On the desktop app each step is a button.
 
-- A press puts the step's command and a trailing space in the prompt box (`/spec `, `/plan `, `/build `, `/test `, `/review `, `/code-simplify `, `/ship-checklist `, `/open-pr `). The person presses Enter to run it. The band never submits a prompt.
-- The prompt box already holds text: the press changes nothing and shows the toast `arcflow: clear the prompt box first`.
+- The first press puts the step's command and a trailing space in the prompt box (`/spec `, `/plan `, `/build `, `/test `, `/review `, `/code-simplify `, `/ship-checklist `, `/open-pr `), after any text already there, and shows a toast that says to press again. A first press never sends.
+- A second press of the same step, with the box unchanged, sends the box: a box that starts with that step's own command runs it, anything else goes as the person's message. A step never runs any other command.
 - A press does not change the band's state. The step is marked when its command runs.
 
 ## Tech Stack
@@ -88,6 +88,8 @@ Test: node --test "band/*.test.ts"
 band/band.json               → { "hooks": {}, "modules": ["./register.tsx"] }
 band/steps.ts                → pure logic: trigger → step, state transitions
 band/steps.test.ts           → tests for steps.ts
+band/press.ts                → what a press of a step button does
+band/press.test.ts           → tests for press.ts
 band/svg.ts                  → pure functions: the title slice and a step slice as SVG strings
 band/svg.test.ts             → tests for svg.ts
 band/register.tsx            → event handlers and the band's render
@@ -126,6 +128,8 @@ export function stepForSkill(name: string): Step | undefined
 4. Ponytail's band still draws, above or below arcflow's.
 5. A second open session keeps its own step.
 6. Forcing an error in a band handler leaves the turn working.
+
+Not yet checked in the app: the `/clear` reset, 5, and 6.
 
 ## Out of Scope (Deferred)
 

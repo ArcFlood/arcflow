@@ -222,7 +222,7 @@ The spec is a living document, not a one-time artifact:
 
 - **Update when decisions change** — If you discover the data model needs to change, update the spec first, then implement.
 - **Update when scope changes** — Features added or cut should be reflected in the spec.
-- **Commit the spec** — The spec belongs in version control alongside the code.
+- **Keep the spec in version control** — It belongs alongside the code. Commit it once the person approves commits.
 - **Reference the spec in PRs** — Link back to the spec section that each PR implements.
 
 ## Spec Evolution: V1 Scoping and Follow-Up Changes
