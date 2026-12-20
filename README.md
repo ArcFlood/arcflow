@@ -24,7 +24,7 @@ Use `/open-pr`, not the built-in `/ship`: `/ship` only reviews while the arcflow
 ## What is in `claude/`
 
 - `CLAUDE.md`: the lifecycle rule, the response format and my engineering rules.
-- `skills/`, `commands/`, `agents/` and `hooks/`. My UI rules are the `design-rules` skill, so they load only for UI work.
+- `skills/`, `commands/` and `agents/`. My UI rules are the `design-rules` skill, so they load only for UI work.
 - `settings.json` and the plugin install and marketplace lists (`plugins/*.json`).
 
 Plugin caches, sessions, projects and history are not copied.
@@ -36,6 +36,8 @@ Edit the files in `~/.claude`, not the copies in `claude/`: the next sync overwr
 ```bash
 ./sync.sh
 ```
+
+It stops, and copies nothing, when `~/.claude` is incomplete or when `settings.json` or a plugin list may hold a secret (a setting such as `env` or `apiKeyHelper`, or text shaped like a token). A token with no known shape still passes, and `CLAUDE.md`, skills, commands and agents are not scanned. This repo is public, so read the diff.
 
 Then run `/open-pr`.
 
@@ -58,6 +60,7 @@ Beyond that, only the person can skip a step, by asking. The full rule, with its
 2. Copy the contents of `claude/` into `~/.claude/`, except `plugins/`.
 3. In `~/.claude/settings.json`, change the `arcflow` marketplace path to your clone.
 4. Reinstall the plugins listed in `claude/plugins/installed_plugins.json`.
+5. If caveman is not already loaded, install it: `claude plugin marketplace add JuliusBrussee/caveman`, then `claude plugin install caveman@caveman`. The list leaves it out because the desktop app supplies it.
 
 ## Lifecycle band
 
@@ -93,12 +96,12 @@ Start a new session. To update, pull the repo and start a new session.
 ### Tests
 
 ```bash
-node --test "band/*.test.ts"
+node --test "band/*.test.ts" sync.test.ts
 ```
 
 After changing `band/svg.ts`, rebuild the banner at the top of this file with `node band/banner.ts`. A test fails until you do.
 
-Needs Node 24 or later. The tests cover `band/steps.ts`, `band/press.ts` (with a stand-in engine), `band/svg.ts`, the banner, and the rule text in `README.md` and `claude/`; `band/register.tsx` runs only inside the app.
+Needs Node 24 or later. GitHub runs the same command on every pull request and on `main`. `sync.test.ts` covers `sync.sh` in temporary folders. The band tests cover `band/steps.ts`, `band/press.ts` (with a stand-in engine), `band/svg.ts`, the banner, and the rule text in `README.md` and `claude/`; `band/register.tsx` runs only inside the app.
 
 ## Plugins
 
@@ -109,7 +112,7 @@ Third-party plugins are referenced, not copied:
 | caveman | https://github.com/JuliusBrussee/caveman | `v4.1.0` (submodule at `plugins/caveman`) | Apache-2.0 |
 | ponytail | https://github.com/DietrichGebert/ponytail | see `claude/plugins/installed_plugins.json` | MIT |
 
-`claude/skills/`, `claude/agents/`, `claude/commands/` and `claude/hooks/agent-skills/` derive from https://github.com/addyosmani/agent-skills (MIT), with my changes. The exceptions:
+`claude/skills/`, `claude/agents/` and `claude/commands/` derive from https://github.com/addyosmani/agent-skills (MIT), with my changes. The exceptions:
 
 - `claude/skills/statechart/` is by Lauren Tan (MIT, see its `LICENSE`).
 - `claude/skills/design-rules/` and `claude/commands/open-pr.md` are my own.
