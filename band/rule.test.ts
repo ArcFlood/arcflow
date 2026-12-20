@@ -119,8 +119,26 @@ test('every file a command or an agent points to is in the backup', () => {
   }
 })
 
-test('the restore steps install caveman, which the plugin list does not hold', () => {
-  assert.match(read('README.md').split('## Restore on a new machine')[1]!, /claude plugin install caveman@caveman/)
+test('the restore steps install each plugin in use, from the marketplace address settings.json lists', () => {
+  const steps = read('README.md').split('## Restore on a new machine')[1]!.split('\n## ')[0]!
+  const { enabledPlugins, extraKnownMarketplaces } = JSON.parse(read('claude/settings.json'))
+  // The desktop app supplies caveman, so settings.json need not list it as enabled.
+  const inUse = new Set(['caveman@caveman', ...Object.keys(enabledPlugins).filter(id => enabledPlugins[id])])
+  const installed = [...steps.matchAll(/^ *claude plugin install (\S+)/gm)].map(m => m[1])
+  // Installing a plugin turns it on, so one that settings.json turns off must not be here.
+  assert.deepEqual(new Set(installed), inUse)
+  const added = [...steps.matchAll(/^ *claude plugin marketplace add (\S+)$/gm)].map(m => m[1])
+  for (const id of inUse) {
+    const { source, url, repo } = extraKnownMarketplaces[id.split('@')[1]!].source
+    // The app refuses an address that differs from the one in settings.json. A folder differs per machine.
+    const address = source === 'directory' ? '/path/to/arcflow' : (url ?? repo)
+    assert.ok(added.includes(address), `${id}: ${address}`)
+  }
+})
+
+test('a new decision record is an HTML file, as claude/CLAUDE.md says', () => {
+  assert.match(read('claude/CLAUDE.md'), /ADRs\) as `\.html` files/)
+  assert.match(read('claude/skills/documentation-and-adrs/SKILL.md'), /Store ADRs in `docs\/decisions\/` as `\.html` files/)
 })
 
 test('the plugin type contract stands alone and names the steps the band draws', () => {
