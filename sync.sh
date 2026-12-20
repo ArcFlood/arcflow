@@ -16,6 +16,9 @@ for file in CLAUDE.md settings.json; do
   [ -s "$SRC/$file" ] && [ -r "$SRC/$file" ] || stop "$SRC/$file is missing, empty or unreadable"
 done
 
+# Hooks are not copied, so settings that run one would restore to a missing file.
+[ -z "$(find "$SRC/hooks/" -type f ! -name .DS_Store 2>/dev/null | head -n 1)" ] || stop "$SRC/hooks holds scripts, which this script does not copy: add hooks to the folders it copies"
+
 # The repo is public, so stop on settings that hold credentials and on text shaped like one.
 # shortcut: a token with no known shape still passes; use a secret scanner if these files ever need one.
 KEYS='"(env|apiKeyHelper|otelHeadersHelper|headers|pluginConfigs)"[[:space:]]*:'
