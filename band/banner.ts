@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs'
 
 import { STEPS } from './steps.ts'
-import type { State } from './steps.ts'
+import type { State } from './types'
 import { kindOf, stepSvg, titleSvg } from './svg.ts'
 
 export const BANNER = new URL('banner.svg', import.meta.url)

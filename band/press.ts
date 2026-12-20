@@ -2,7 +2,7 @@
 import type { EngineInterface } from 'claude-code'
 
 import { commandFor, fillFor, sendFor } from './steps.ts'
-import type { Step } from './steps.ts'
+import type { Step } from './types'
 
 type Engine = Pick<EngineInterface, 'prompt' | 'command' | 'ui'>
 

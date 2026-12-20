@@ -3,7 +3,7 @@
 // in, strings out.
 
 import { STEPS } from './steps.ts'
-import type { State, Step } from './steps.ts'
+import type { State, Step } from './types'
 
 // One color per step, in lifecycle order.
 const RAINBOW = ['#ff2222', '#ff8800', '#ffee00', '#88ff00', '#00ff88', '#00eeff', '#0088ff', '#cc44ff']

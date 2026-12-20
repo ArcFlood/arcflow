@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { COMMAND_NAMES, EMPTY, STEPS, apply, commandFor, fillFor, sendFor, promptTrigger, toolTrigger } from './steps.ts'
-import type { State } from './steps.ts'
+import type { State } from './types'
 import { kindOf } from './svg.ts'
 
 const run = (...triggers: Parameters<typeof apply>[1][]) => triggers.reduce(apply, EMPTY)

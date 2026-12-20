@@ -130,3 +130,13 @@ test('a copy that fails never reports success', { skip: process.getuid?.() === 0
   assert.notEqual(ran.status, 0)
   assert.doesNotMatch(ran.stdout, /Synced/)
 })
+
+test('a hooks folder with a script in it stops the sync, which does not copy hooks', t => {
+  const { home, sync, refuses } = setup(t)
+  mkdirSync(join(home, 'hooks'))
+  writeFileSync(join(home, 'hooks/x.sh'), 'echo hi')
+  refuses(/hooks holds scripts/)
+  rmSync(join(home, 'hooks/x.sh'))
+  writeFileSync(join(home, 'hooks/.DS_Store'), '')
+  assert.equal(sync().status, 0)
+})
