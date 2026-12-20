@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
 
+import { STEPS } from './steps.ts'
+
 // The arcflow-first rule (spec/SPEC-arcflow-first.md). Repo files only, never ~/.claude: a sync that copies a
 // live CLAUDE.md which lost the rule fails here.
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -119,4 +121,47 @@ test('every file a command or an agent points to is in the backup', () => {
 
 test('the restore steps install caveman, which the plugin list does not hold', () => {
   assert.match(read('README.md').split('## Restore on a new machine')[1]!, /claude plugin install caveman@caveman/)
+})
+
+test('the plugin type contract stands alone and names the steps the band draws', () => {
+  // `claude plugin validate` refuses a contract that reaches outside its file.
+  const types = read('band/types.d.ts')
+  assert.doesNotMatch(types, /^\s*import\b|\bimport\(|\bfrom\s*['"]/m)
+  const union = types.match(/export type Step = (.+)/)?.[1] ?? ''
+  assert.deepEqual([...union.matchAll(/'([^']+)'/g)].map(m => m[1]), [...STEPS])
+})
+
+test('/spec finds and saves specs where /build looks for them', () => {
+  const spec = read('claude/commands/spec.md')
+  const build = read('claude/commands/build.md').split('\n').find(line => line.includes('**Require a spec.**')) ?? ''
+  for (const place of ['`SPEC.md`', '`docs/SPEC.md`', '`spec/`']) {
+    assert.ok(spec.split('**New spec**')[0]!.includes(place), `spec.md: ${place}`)
+    assert.ok(build.includes(place), `build.md: ${place}`)
+  }
+  assert.match(spec, /Delta spec[^\n]*next to the spec it changes/)
+  assert.match(build, /`SPEC-<change>\.md` delta spec at the repo root or under `docs\/` or `spec\/`/)
+  assert.match(spec, /Save the spec as `spec\/SPEC-<name>\.md`[^\n]*otherwise as `SPEC\.md`/)
+  assert.ok(read('claude/commands/build.md').includes('`docs/SPEC-*.md`'))
+})
+
+const backedUp = ['skills', 'commands', 'agents'].flatMap(dir =>
+  readdirSync(new URL(`../claude/${dir}/`, import.meta.url), { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name !== '.DS_Store')
+    .map(entry => `${entry.parentPath}/${entry.name}`.replaceAll('//', '/')),
+)
+
+test('no skill, command or agent sends the person to the built-in /ship', () => {
+  for (const path of backedUp)
+    assert.doesNotMatch(readFileSync(path, 'utf8'), /(?<![\w./-])\/ship(?![\w/-])/, `${path}: write /ship-checklist`)
+})
+
+test('copies of a shared checklist are identical in every skill', () => {
+  const seen = new Map<string, string>()
+  for (const path of backedUp.filter(path => path.includes('/references/shared/'))) {
+    const name = path.split('/references/shared/')[1]!
+    const text = readFileSync(path, 'utf8')
+    assert.equal(text, seen.get(name) ?? text, `${path} differs from another copy: make the same edit in every copy`)
+    seen.set(name, text)
+  }
+  assert.ok(seen.has('security-checklist.md'))
 })
