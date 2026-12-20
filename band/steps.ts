@@ -1,10 +1,9 @@
 // The arcflow lifecycle and which skill, command or file starts each step. Pure: no engine calls.
 
-export const STEPS = ['spec', 'plan', 'build', 'test', 'review', 'simplify', 'checklist', 'open pr'] as const
-export type Step = (typeof STEPS)[number]
+import type { State, Step } from './types'
 
-// `done` holds the current step and every earlier step that has started, in lifecycle order.
-export type State = { current?: Step; done: Step[] }
+export const STEPS = ['spec', 'plan', 'build', 'test', 'review', 'simplify', 'checklist', 'open pr'] as const satisfies readonly Step[]
+
 export const EMPTY: State = { done: [] }
 
 export type Trigger = { kind: 'skill' | 'command' | 'file'; value: string }

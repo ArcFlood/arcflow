@@ -5,8 +5,9 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import { press } from './press.ts'
 import { COMMAND_NAMES, EMPTY, STEPS, apply, promptTrigger, toolTrigger } from './steps.ts'
-import type { State, Trigger } from './steps.ts'
+import type { Trigger } from './steps.ts'
 import { TITLE_SIZE, kindOf, labelFor, stepSvg, titleSvg } from './svg.ts'
+import type { State } from './types'
 
 const band = atom({ plugin: 'arcflow', key: 'band' } as const, EMPTY)
 const load = async ($: EngineInterface): Promise<State> => ({ ...EMPTY, ...(await read($, band)) })
