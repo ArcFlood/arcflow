@@ -37,7 +37,7 @@ Edit the files in `~/.claude`, not the copies in `claude/`: the next sync overwr
 ./sync.sh
 ```
 
-It stops, and copies nothing, when `~/.claude` is incomplete or when `settings.json` or a plugin list may hold a secret (a setting such as `env` or `apiKeyHelper`, or text shaped like a token). A token with no known shape still passes, and `CLAUDE.md`, skills, commands and agents are not scanned. This repo is public, so read the diff.
+It stops, and copies nothing, when `~/.claude` is incomplete, when its skills, commands or agents hold a broken link or a `.env` file, when `~/.claude/hooks` holds scripts (they are not backed up), or when `settings.json` or a plugin list is unreadable or may hold a secret (a setting such as `env` or `apiKeyHelper`, or text shaped like a token). A token with no known shape still passes, and the text of `CLAUDE.md`, skills, commands and agents is not scanned. This repo is public, so read the diff.
 
 Then run `/open-pr`.
 
@@ -59,8 +59,20 @@ Beyond that, only the person can skip a step, by asking. The full rule, with its
 1. If `~/.claude/` already has files, back it up: the next step overwrites files with the same names.
 2. Copy the contents of `claude/` into `~/.claude/`, except `plugins/`.
 3. In `~/.claude/settings.json`, change the `arcflow` marketplace path to your clone.
-4. Reinstall the plugins listed in `claude/plugins/installed_plugins.json`.
-5. If caveman is not already loaded, install it: `claude plugin marketplace add JuliusBrussee/caveman`, then `claude plugin install caveman@caveman`. The list leaves it out because the desktop app supplies it.
+4. Install the plugins with the `claude` command-line tool. Use your clone's path for `/path/to/arcflow`:
+
+   ```bash
+   claude plugin marketplace add https://github.com/DietrichGebert/ponytail.git
+   claude plugin marketplace add https://github.com/JuliusBrussee/caveman.git
+   claude plugin marketplace add /path/to/arcflow
+   claude plugin install ponytail@ponytail
+   claude plugin install caveman@caveman
+   claude plugin install arcflow@arcflow
+   ```
+
+   Each address must match the one in `settings.json`, or the tool refuses it. Skip the two caveman lines if the desktop app already loads caveman.
+
+Do not install `agent-skills`, though the plugin list names it: installing it turns it on, and Claude then sees a second copy of most skills.
 
 ## Lifecycle band
 
@@ -105,20 +117,14 @@ Needs Node 24 or later. GitHub runs the same command on every pull request and o
 
 ## Plugins
 
-Third-party plugins are referenced, not copied:
+Third-party plugins are referenced, not copied. A restore installs their newest versions; `claude/plugins/installed_plugins.json` records the ponytail version in use at the last sync.
 
-| Plugin | Source | Pinned | License |
-|---|---|---|---|
-| caveman | https://github.com/JuliusBrussee/caveman | `v4.1.0` (submodule at `plugins/caveman`) | Apache-2.0 |
-| ponytail | https://github.com/DietrichGebert/ponytail | see `claude/plugins/installed_plugins.json` | MIT |
+| Plugin | Source | License |
+|---|---|---|
+| caveman | https://github.com/JuliusBrussee/caveman | Apache-2.0 |
+| ponytail | https://github.com/DietrichGebert/ponytail | MIT |
 
 `claude/skills/`, `claude/agents/` and `claude/commands/` derive from https://github.com/addyosmani/agent-skills (MIT), with my changes. The exceptions:
 
 - `claude/skills/statechart/` is by Lauren Tan (MIT, see its `LICENSE`).
 - `claude/skills/design-rules/` and `claude/commands/open-pr.md` are my own.
-
-Clone with the submodule:
-
-```bash
-git clone --recurse-submodules https://github.com/ArcFlood/arcflow.git
-```

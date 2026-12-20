@@ -10,14 +10,18 @@ stop() { echo "sync stopped, nothing copied: $1" >&2; exit 1; }
 
 # Every check runs before the first write: a half-empty home must not wipe the backup.
 for dir in agents commands skills; do
-  [ -n "$(find "$SRC/$dir" -type f ! -name .DS_Store 2>/dev/null | head -n 1)" ] || stop "$SRC/$dir is missing or empty"
+  [ -n "$(find -L "$SRC/$dir" -type f ! -name .DS_Store 2>/dev/null | head -n 1)" ] || stop "$SRC/$dir is missing or empty"
+  broken="$(find -L "$SRC/$dir" -type l | head -n 1)"
+  [ -z "$broken" ] || stop "$broken is a broken link: fix or delete it"
+  secret="$(find -L "$SRC/$dir" -name ".env*" ! -name "*.example" | head -n 1)"
+  [ -z "$secret" ] || stop "$secret may hold a secret: move it out of that folder first"
 done
 for file in CLAUDE.md settings.json; do
   [ -s "$SRC/$file" ] && [ -r "$SRC/$file" ] || stop "$SRC/$file is missing, empty or unreadable"
 done
 
 # Hooks are not copied, so settings that run one would restore to a missing file.
-[ -z "$(find "$SRC/hooks/" -type f ! -name .DS_Store 2>/dev/null | head -n 1)" ] || stop "$SRC/hooks holds scripts, which this script does not copy: add hooks to the folders it copies"
+[ -z "$(find -L "$SRC/hooks/" ! -type d ! -name .DS_Store 2>/dev/null | head -n 1)" ] || stop "$SRC/hooks holds scripts, which this script does not copy: add hooks to the folders it copies"
 
 # The repo is public, so stop on settings that hold credentials and on text shaped like one.
 # shortcut: a token with no known shape still passes; use a secret scanner if these files ever need one.
@@ -34,7 +38,9 @@ done
 mkdir -p "$DEST/plugins"
 
 for dir in agents commands skills; do
-  rsync -a --delete --exclude '.DS_Store' "$SRC/$dir/" "$DEST/$dir/"
+  # -L: copy what a link points to. The link itself leads nowhere on another machine.
+  # .git: with it, git would commit a linked clone as a pointer and not as files.
+  rsync -aL --delete --exclude '.DS_Store' --exclude .git "$SRC/$dir/" "$DEST/$dir/"
 done
 
 cp "$SRC/CLAUDE.md" "$SRC/settings.json" "$DEST/"

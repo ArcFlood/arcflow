@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -137,6 +137,49 @@ test('a hooks folder with a script in it stops the sync, which does not copy hoo
   writeFileSync(join(home, 'hooks/x.sh'), 'echo hi')
   refuses(/hooks holds scripts/)
   rmSync(join(home, 'hooks/x.sh'))
+  symlinkSync(join(home, 'CLAUDE.md'), join(home, 'hooks/x.sh'))
+  refuses(/hooks holds scripts/)
+  rmSync(join(home, 'hooks/x.sh'))
   writeFileSync(join(home, 'hooks/.DS_Store'), '')
+  assert.equal(sync().status, 0)
+})
+
+test('a linked skill is backed up as its files, not as a link', t => {
+  const { home, repo, sync } = setup(t)
+  const real = join(home, 'elsewhere')
+  mkdirSync(real)
+  writeFileSync(join(real, 'SKILL.md'), 'body')
+  // A linked clone: with its .git in the backup, git would commit a pointer and not the files.
+  mkdirSync(join(real, '.git'))
+  writeFileSync(join(real, '.git/HEAD'), 'ref')
+  // The only skill: the check for an empty folder must follow links too.
+  rmSync(join(home, 'skills/new.md'))
+  symlinkSync(real, join(home, 'skills/linked'))
+  const ran = sync()
+  assert.equal(ran.status, 0, ran.stderr)
+  rmSync(real, { recursive: true })
+  assert.equal(readFileSync(join(repo, 'claude/skills/linked/SKILL.md'), 'utf8'), 'body')
+  assert.ok(!existsSync(join(repo, 'claude/skills/linked/.git')))
+})
+
+test('a broken link stops the sync before it copies anything', t => {
+  const { home, refuses } = setup(t)
+  mkdirSync(join(home, 'skills/a'))
+  symlinkSync(join(home, 'gone'), join(home, 'skills/a/broken'))
+  refuses(/skills\/a\/broken is a broken link/)
+})
+
+test('a .env file in a linked skill stops the sync, and an .env.example does not', t => {
+  const { home, sync, refuses } = setup(t)
+  const real = join(home, 'elsewhere')
+  mkdirSync(real)
+  symlinkSync(real, join(home, 'skills/linked'))
+  for (const name of ['.env', '.env.local']) {
+    writeFileSync(join(real, name), 'TOKEN=dummy-value')
+    const ran = refuses(/linked\/\.env\S* may hold a secret/)
+    assert.doesNotMatch(ran.stdout + ran.stderr, /dummy-value/)
+    rmSync(join(real, name))
+  }
+  writeFileSync(join(real, '.env.example'), 'TOKEN=')
   assert.equal(sync().status, 0)
 })

@@ -45,7 +45,7 @@ If the available evidence conflicts, surface the conflict rather than silently i
 
 ### ADR Template
 
-Store ADRs in `docs/decisions/` with sequential numbering (unless the project already uses another location — see above):
+Store ADRs in `docs/decisions/` as `.html` files with sequential numbering (unless the project already uses another location or format — see above). The outline, in Markdown for brevity:
 
 ```markdown
 # ADR-001: Use PostgreSQL for primary database
